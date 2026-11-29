@@ -1,0 +1,134 @@
+@model WebOmnicell.Models.ProveedorFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar proveedor" : "Nuevo proveedor";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool edicion = Model.Id.HasValue;
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Proveedores">Proveedores</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@(edicion ? "Editar" : "Nuevo")</span>
+                </nav>
+
+                <h1>@(edicion ? "Editar proveedor" : "Nuevo proveedor")</h1>
+
+                <p>La razón social es obligatoria y no se repite.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Proveedores">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarProveedor">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="RazonSocial">Razón social</label>
+
+                        <input asp-for="RazonSocial" maxlength="60" autocomplete="off" />
+
+                        <span asp-validation-for="RazonSocial" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Pais">País</label>
+
+                        <input asp-for="Pais" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="Pais" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="ContactoPersona">Persona de contacto</label>
+
+                        <input asp-for="ContactoPersona" maxlength="60" autocomplete="off" />
+
+                        <span asp-validation-for="ContactoPersona" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Telefono">Teléfono</label>
+
+                        <input asp-for="Telefono" maxlength="20" autocomplete="off" />
+
+                        <span asp-validation-for="Telefono" class="validation-message"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        @(edicion ? "Guardar cambios" : "Registrar proveedor")
+                    </button>
+
+                    <a class="clear-filters" asp-action="Proveedores">Cancelar</a>
+
+                </div>
+
+            </form>
+
+
+            @if (edicion)
+            {
+                <form class="cliente-delete"
+                      method="post"
+                      asp-action="EliminarProveedor"
+                      asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Dar de baja a este proveedor?');">
+
+                    <button type="submit" class="btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Dar de baja
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

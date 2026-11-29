@@ -1,0 +1,92 @@
+@model WebOmnicell.Models.DetalleDocumentoViewModel
+
+@{
+    ViewData["Title"] = Model.Titulo;
+    ViewData["BodyClass"] = "app-shell";
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        @if (TempData["ok"] is string aviso)
+        {
+            <div class="flash-ok">
+                <i class="bi bi-check-circle"></i>
+                <span>@aviso</span>
+            </div>
+        }
+
+        @if (TempData["error"] is string avisoError)
+        {
+            <div class="flash-error">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>@avisoError</span>
+            </div>
+        }
+
+        <!-- Encabezado del documento -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Catalogo" asp-action="Index">
+                        <i class="bi bi-shop"></i>
+                        Catálogo
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="@Model.AccionVolver">@Model.AccionVolver</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@Model.Subtitulo</span>
+                </nav>
+
+                <h1>@Model.Titulo</h1>
+                <p>@Model.Subtitulo · @Model.Filas.Count línea(s)</p>
+
+            </div>
+
+            <div class="toolbar-actions detalle-acciones">
+
+                @if (Model.PermiteCorreo)
+                {
+                    <form class="factura-correo" method="post"
+                          asp-action="EnviarFactura" asp-route-id="@Model.Id">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input type="email"
+                               name="correo"
+                               placeholder="Correo del cliente"
+                               aria-label="Correo del cliente"
+                               required />
+
+                        <button type="submit">Enviar factura</button>
+                    </form>
+                }
+
+                <button type="button" class="clear-filters" onclick="window.print()">
+                    <i class="bi bi-printer"></i>
+                    Imprimir
+                </button>
+
+                <a class="clear-filters" asp-action="@Model.AccionVolver">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="detail-scroll">
+            @await Html.PartialAsync("_Detalle", Model)
+        </div>
+
+    </div>
+
+</div>

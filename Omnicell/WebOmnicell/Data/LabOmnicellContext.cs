@@ -23,7 +23,9 @@ namespace WebOmnicell.Data
         public DbSet<Sucursal> Sucursal => Set<Sucursal>();
         public DbSet<Inventario> Inventario => Set<Inventario>();
         public DbSet<Venta> Venta => Set<Venta>();
+        public DbSet<VentaDetalle> VentaDetalle => Set<VentaDetalle>();
         public DbSet<Compra> Compra => Set<Compra>();
+        public DbSet<CompraDetalle> CompraDetalle => Set<CompraDetalle>();
         public DbSet<Rol> Rol => Set<Rol>();
         public DbSet<Compatibilidad> Compatibilidad => Set<Compatibilidad>();
 
@@ -37,6 +39,13 @@ namespace WebOmnicell.Data
             modelBuilder.Entity<Inventario>().Property(x => x.stockMinimo).HasPrecision(10, 2);
             modelBuilder.Entity<Venta>().Property(x => x.montoTotal).HasPrecision(10, 2);
             modelBuilder.Entity<Compra>().Property(x => x.costoTotal).HasPrecision(10, 2);
+
+            modelBuilder.Entity<VentaDetalle>().Property(x => x.cantidad).HasPrecision(10, 2);
+            modelBuilder.Entity<VentaDetalle>().Property(x => x.precioUnitario).HasPrecision(10, 2);
+            modelBuilder.Entity<VentaDetalle>().Property(x => x.subtotal).HasPrecision(10, 2);
+            modelBuilder.Entity<CompraDetalle>().Property(x => x.cantidad).HasPrecision(10, 2);
+            modelBuilder.Entity<CompraDetalle>().Property(x => x.costoUnitario).HasPrecision(10, 2);
+            modelBuilder.Entity<CompraDetalle>().Property(x => x.subtotal).HasPrecision(10, 2);
         }
     }
 }

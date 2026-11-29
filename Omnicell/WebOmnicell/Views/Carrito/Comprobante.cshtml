@@ -1,0 +1,149 @@
+@model WebOmnicell.Models.ComprobanteViewModel
+
+@{
+    ViewData["Title"] = "Comprobante";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool hayCorreo = !string.IsNullOrWhiteSpace(Model.CorreoEnviado);
+
+    // El nombre que se imprime: razón social si es empresa, si no nombres y apellido.
+    string nombreCliente = !string.IsNullOrWhiteSpace(Model.Cliente?.razonSocial)
+        ? Model.Cliente!.razonSocial!
+        : (Model.Cliente?.nombres + " " + Model.Cliente?.primerApellido).Trim();
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Catalogo" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Catálogo
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>Comprobante</span>
+                </nav>
+
+                <h1>Pedido confirmado</h1>
+
+                <p>Compra N.º @Model.Venta.id · @Model.Venta.fechaVenta.ToString("dd/MM/yyyy")</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <button type="button" class="clear-filters" onclick="window.print()">
+                    <i class="bi bi-printer"></i>
+                    Imprimir
+                </button>
+
+                <a class="btn-primary btn-new" asp-controller="Catalogo" asp-action="Index">
+                    <i class="bi bi-bag"></i>
+                    Seguir comprando
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap comprobante-wrap">
+
+            <!-- Aviso del correo -->
+            @if (hayCorreo)
+            {
+                <div class="flash-ok">
+                    <i class="bi bi-envelope-check"></i>
+                    <span>Te enviamos el comprobante a @Model.CorreoEnviado.</span>
+                </div>
+            }
+            else
+            {
+                <div class="flash-info">
+                    <i class="bi bi-envelope"></i>
+                    <span>
+                        Guarda este comprobante: puedes imprimirlo o mostrar su número al retirar.
+                    </span>
+                </div>
+            }
+
+
+            <!-- Datos del pedido -->
+            <section class="comprobante-head">
+
+                <div>
+                    <span class="eyebrow">CLIENTE</span>
+
+                    <strong>@nombreCliente</strong>
+
+                    <small>CI/NIT @Model.Cliente?.nitCi · Tel. @Model.Cliente?.telefono</small>
+                </div>
+
+                <div>
+                    <span class="eyebrow">RETIRO</span>
+                    <strong>@Model.Sucursal?.nombre</strong>
+                    <small>@Model.Sucursal?.ciudad · @Model.Sucursal?.direccion</small>
+                </div>
+
+                <div>
+                    <span class="eyebrow">PAGO</span>
+                    <strong>@Model.Venta.tipoPago</strong>
+                    <small>Atendido por @Model.Empleado?.nombres @Model.Empleado?.primerApellido</small>
+                </div>
+
+            </section>
+
+
+            <!-- Líneas -->
+            <table class="data-table comprobante-tabla">
+
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>SKU</th>
+                        <th>Calidad</th>
+                        <th class="num">Cantidad</th>
+                        <th class="num">Precio</th>
+                        <th class="num">Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var linea in Model.Lineas)
+                    {
+                        <tr>
+                            <td title="@linea.Descripcion">@linea.Descripcion</td>
+                            <td>@linea.Sku</td>
+                            <td>@linea.Calidad</td>
+                            <td class="num">@linea.Cantidad</td>
+                            <td class="num">Bs @linea.PrecioUnitario.ToString("N2")</td>
+                            <td class="num">Bs @linea.Subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+            <div class="comprobante-total">
+                <span>Total pagado</span>
+                <strong>Bs @Model.Total.ToString("N2")</strong>
+            </div>
+
+            <p class="detail-note comprobante-pie">
+                Gracias por tu compra. Presenta el número de compra @Model.Venta.id al retirar
+                tu pedido en @Model.Sucursal?.nombre.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

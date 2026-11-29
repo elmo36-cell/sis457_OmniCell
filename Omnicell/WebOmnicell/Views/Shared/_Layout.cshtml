@@ -1,10 +1,21 @@
-﻿@{
+﻿@using WebOmnicell.Seguridad
+
+@{
     // El catálogo usa una pantalla fija sin scroll; el resto de páginas fluye normal.
     string claseCuerpo = ViewData["BodyClass"] as string ?? string.Empty;
     string usuario = Context.Session.GetString("usuario") ?? string.Empty;
 
     // Unidades guardadas en el carrito: alimentan el contador del encabezado.
     int unidadesCarrito = Carrito.Unidades(Context.Session);
+
+    // Menú superior: los mismos módulos del panel, filtrados por rol.
+    int rolSesion = int.TryParse(Context.Session.GetString("rol"), out int rolLeido) ? rolLeido : 0;
+    string accionActual = ViewContext.RouteData.Values["action"] as string ?? string.Empty;
+
+    List<MenuGrupo> menu = string.IsNullOrEmpty(usuario)
+        ? new List<MenuGrupo>()
+        : Menu.Construir(rolSesion, accionActual);
+
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -106,14 +117,6 @@
                 </a>
                 @if (!string.IsNullOrEmpty(usuario))
                 {
-                    <a class="logout-link"
-                       asp-controller="Tablas"
-                       asp-action="Index"
-                       title="Módulos según tu rol">
-                        <i class="bi bi-grid"></i>
-                        <span>Módulos</span>
-                    </a>
-
                     <span class="user-chip" title="@(Context.Session.GetString("rolNombre") ?? "Sesión iniciada")">
                         <i class="bi bi-person-circle"></i>
                         <span>@usuario</span>
@@ -140,6 +143,69 @@
 
         </div>
     </header>
+
+
+    <!-- MENÚ SUPERIOR DE MÓDULOS: cada grupo es un desplegable nativo, así que
+         abre y cierra igual con o sin JavaScript. -->
+    @if (menu.Count > 0)
+    {
+        <nav class="module-nav" aria-label="Módulos">
+
+            <div class="nav-inner">
+
+                @* Vuelta al catálogo desde cualquier módulo. *@
+                <a class="nav-catalogo" asp-controller="Catalogo" asp-action="Index" title="Volver al catálogo">
+                    <i class="bi bi-shop"></i>
+                    <span>Catálogo</span>
+                </a>
+
+                @* Con un solo grupo (el Vendedor: Ventas y Clientes) no hay nada que
+                   desplegar: sus opciones van directo en la barra y la página actual
+                   queda marcada, igual que en el catálogo. *@
+                @if (menu.Count == 1)
+                {
+                    foreach (MenuOpcion opcion in menu[0].Opciones)
+                    {
+                        <a class="nav-group @menu[0].Tono @(opcion.Activo ? "activo" : string.Empty)"
+                           asp-controller="Tablas"
+                           asp-action="@opcion.Accion">
+                            <i class="bi @opcion.Icono"></i>
+                            <span>@opcion.Nombre</span>
+                        </a>
+                    }
+                }
+                else
+                {
+                    foreach (MenuGrupo grupo in menu)
+                    {
+                        <details class="nav-group-wrap @(grupo.Activo ? "activo" : string.Empty)" name="modulos">
+
+                            <summary class="nav-group @grupo.Tono">
+                                <i class="bi @grupo.Icono"></i>
+                                <span>@grupo.Nombre</span>
+                                <i class="bi bi-chevron-down nav-caret"></i>
+                            </summary>
+
+                            <div class="nav-dropdown">
+                                @foreach (MenuOpcion opcion in grupo.Opciones)
+                                {
+                                    <a class="nav-dropdown-item @(opcion.Activo ? "activo" : string.Empty)"
+                                       asp-controller="Tablas"
+                                       asp-action="@opcion.Accion">
+                                        <i class="bi @opcion.Icono"></i>
+                                        <span>@opcion.Nombre</span>
+                                    </a>
+                                }
+                            </div>
+
+                        </details>
+                    }
+                }
+
+            </div>
+
+        </nav>
+    }
 
 
     <!-- CONTENIDO DE CADA PÁGINA -->

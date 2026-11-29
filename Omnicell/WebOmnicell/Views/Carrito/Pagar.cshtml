@@ -1,0 +1,313 @@
+@model WebOmnicell.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Pago";
+    ViewData["BodyClass"] = "app-shell";
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del pago -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Catalogo" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Catálogo
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Index">Carrito</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>Pago</span>
+                </nav>
+
+                <h1>Finalizar compra</h1>
+
+                <p>Paso 2 de 2 · revisa tus datos y confirma el pedido</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al carrito
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap checkout-wrap">
+
+            <form method="post" asp-action="Pagar" class="checkout-form">
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <!-- DATOS DEL CLIENTE -->
+                <section class="checkout-block">
+
+                    <h2 class="checkout-title">
+                        <span class="checkout-step">1</span>
+                        Tus datos
+                    </h2>
+
+                    <p class="detail-note checkout-hint">
+                        Escribe tu CI/NIT y pulsa Consultar para saber si ya estás registrado.
+                        Por seguridad no mostramos tus datos: si el cliente ya existe, el pedido
+                        queda con la información guardada. El correo es opcional y sirve para
+                        enviarte el comprobante.
+                    </p>
+
+                    @if (Model.BusquedaHecha)
+                    {
+                        if (Model.ClienteNombre != null)
+                        {
+                            <div class="flash-ok">
+                                <i class="bi bi-person-check"></i>
+                                <span>
+                                    Este CI/NIT ya tiene una cuenta de cliente
+                                    (<strong>@Model.ClienteNombre</strong>). Por privacidad no
+                                    mostramos sus datos: completa el teléfono y la dirección solo
+                                    como contacto y confirma el pedido.
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="flash-info">
+                                <i class="bi bi-person-plus"></i>
+                                <span>
+                                    No encontramos el CI/NIT @Model.NitCi. Completa tus datos y
+                                    te registramos como cliente al confirmar el pedido.
+                                </span>
+                            </div>
+                        }
+                    }
+
+                    <div class="form-grid">
+
+                        <div class="form-field">
+                            <label asp-for="NitCi">CI / NIT</label>
+
+                            <div class="field-inline">
+                                <input asp-for="NitCi" inputmode="numeric" maxlength="15" autocomplete="off"
+                                       placeholder="Solo números"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+
+                                <button type="button" class="clear-filters"
+                                        onclick="location.href = '@Url.Action("Pagar", "Carrito")?buscar=true&nitCi=' + encodeURIComponent(document.getElementById('NitCi').value)"
+                                        title="Buscar si el cliente ya está registrado">
+                                    <i class="bi bi-search"></i>
+                                    Consultar
+                                </button>
+                            </div>
+
+                            <span asp-validation-for="NitCi" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="Telefono">Teléfono</label>
+                            <input asp-for="Telefono" maxlength="20" autocomplete="off"
+                                   placeholder="Para avisarte cuando esté listo" />
+                            <span asp-validation-for="Telefono" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="Nombres">Nombres</label>
+                            <input asp-for="Nombres" maxlength="30" autocomplete="off" />
+                            <span asp-validation-for="Nombres" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="PrimerApellido">Primer apellido</label>
+                            <input asp-for="PrimerApellido" maxlength="30" autocomplete="off" />
+                            <span asp-validation-for="PrimerApellido" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="SegundoApellido">Segundo apellido</label>
+                            <input asp-for="SegundoApellido" maxlength="30" autocomplete="off" />
+                            <span asp-validation-for="SegundoApellido" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="RazonSocial">Razón social</label>
+                            <input asp-for="RazonSocial" maxlength="60" autocomplete="off"
+                                   placeholder="Solo si compras como empresa" />
+                            <span asp-validation-for="RazonSocial" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="Direccion">Dirección</label>
+                            <input asp-for="Direccion" maxlength="60" autocomplete="off" />
+                            <span asp-validation-for="Direccion" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="Correo">Correo electrónico</label>
+                            <input asp-for="Correo" type="email" maxlength="80" autocomplete="off"
+                                   placeholder="tu@correo.com" />
+                            <span asp-validation-for="Correo" class="validation-message"></span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SUCURSAL DE RETIRO -->
+                <section class="checkout-block">
+
+                    <h2 class="checkout-title">
+                        <span class="checkout-step">2</span>
+                        ¿Dónde retiras?
+                    </h2>
+
+                    @if (Model.Sucursales.Count == 0)
+                    {
+                        <p class="detail-note">
+                            Ninguna sucursal tiene stock de todo el carrito en este momento.
+                            Quita con la <i class="bi bi-x-lg"></i> los productos que sobran, en
+                            «Tu pedido», y vuelve a intentar.
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="option-grid">
+
+                            @foreach (var sucursal in Model.Sucursales)
+                            {
+                                <label class="option-card">
+                                    <input type="radio" asp-for="IdSucursal" value="@sucursal.id" />
+
+                                    <span class="option-icon">
+                                        <i class="bi bi-shop"></i>
+                                    </span>
+
+                                    <span class="option-text">
+                                        <strong>@sucursal.nombre</strong>
+                                        <small>@sucursal.ciudad · @sucursal.direccion</small>
+                                    </span>
+                                </label>
+                            }
+
+                        </div>
+
+                        <span asp-validation-for="IdSucursal" class="validation-message"></span>
+                    }
+
+                </section>
+
+
+                <!-- TIPO DE PAGO -->
+                <section class="checkout-block">
+
+                    <h2 class="checkout-title">
+                        <span class="checkout-step">3</span>
+                        Forma de pago
+                    </h2>
+
+                    <div class="option-grid">
+
+                        @foreach (string pago in Model.TiposPago)
+                        {
+                            <label class="option-card">
+                                <input type="radio" asp-for="TipoPago" value="@pago" />
+
+                                <span class="option-icon">
+                                    <i class="bi @(pago == "Efectivo" ? "bi-cash-coin"
+                                                : pago == "QR" ? "bi-qr-code"
+                                                : pago == "Transferencia" ? "bi-bank"
+                                                : "bi-credit-card")"></i>
+                                </span>
+
+                                <span class="option-text">
+                                    <strong>@pago</strong>
+                                    <small>@(pago == "Efectivo" ? "Pagas al retirar" : "Se confirma al retirar")</small>
+                                </span>
+                            </label>
+                        }
+
+                    </div>
+
+                    <span asp-validation-for="TipoPago" class="validation-message"></span>
+
+                </section>
+
+
+                <div class="checkout-submit">
+
+                    <p class="detail-note">
+                        Al confirmar se descuenta el stock de la sucursal elegida y se genera
+                        tu comprobante.
+                    </p>
+
+                    <button type="submit" class="btn-primary btn-confirmar">
+                        <i class="bi bi-check2-circle"></i>
+                        Confirmar pedido · Bs @Model.Total.ToString("N2")
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- RESUMEN DEL CARRITO -->
+            <aside class="checkout-summary">
+
+                <h2 class="checkout-title">Tu pedido</h2>
+
+                <ul class="summary-lines">
+
+                    @foreach (var linea in Model.Lineas)
+                    {
+                        <li>
+                            <span class="summary-qty">@linea.Cantidad×</span>
+
+                            <span class="summary-name" title="@linea.Pantalla.descripcion">
+                                @linea.Pantalla.descripcion
+                                <small>@linea.Pantalla.sku · @linea.Pantalla.calidad</small>
+                            </span>
+
+                            <strong>Bs @linea.Subtotal.ToString("N2")</strong>
+
+                            <form method="post" asp-action="Quitar">
+                                <input type="hidden" name="id" value="@linea.Pantalla.id" />
+                                <input type="hidden" name="volver" value="/Carrito/Pagar" />
+
+                                <button type="submit" class="row-action icono danger"
+                                        title="Quitar @linea.Pantalla.sku del carrito">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+
+                </ul>
+
+                <div class="summary-total">
+                    <span>@Model.Unidades unidad(es)</span>
+                    <strong>Bs @Model.Total.ToString("N2")</strong>
+                </div>
+
+                <p class="detail-note">
+                    Precios en bolivianos, con impuestos incluidos.
+                </p>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+</div>

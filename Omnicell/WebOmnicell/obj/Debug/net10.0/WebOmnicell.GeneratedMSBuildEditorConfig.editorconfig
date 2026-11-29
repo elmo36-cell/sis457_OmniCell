@@ -35,8 +35,16 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxJbmljaWFyU2VzaW9uLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Carrito/Comprobante.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2Fycml0b1xDb21wcm9iYW50ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Carrito/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2Fycml0b1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Carrito/Pagar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2Fycml0b1xQYWdhci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Catalogo/Detalle.cshtml]
@@ -67,8 +75,12 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXENsaWVudGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXEluZGV4LmNzaHRtbA==
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Detalle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXERldGFsbGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Empleado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXEVtcGxlYWRvLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/InventarioMinimo.cshtml]
@@ -79,8 +91,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXExpc3RhLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Marca.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXE1hcmNhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Modelo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXE1vZGVsby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Pantalla.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXFBhbnRhbGxhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Proveedor.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXFByb3ZlZWRvci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/SinPermiso.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXFNpblBlcm1pc28uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/Usuario.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXFVzdWFyaW8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/Tablas/_Detalle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGFibGFzXF9EZXRhbGxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/SIS457/sis457_OmniCell/Omnicell/WebOmnicell/Views/_ViewImports.cshtml]

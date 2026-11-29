@@ -1,0 +1,73 @@
+@model WebOmnicell.Models.DetalleDocumentoViewModel
+
+@* Ficha de una venta o una compra. Se usa igual en la página completa
+   (Detalle.cshtml) y dentro de la ventana que abre el ojo de los listados. *@
+<article class="detail-card">
+
+    <header class="detail-card-head">
+
+        <div class="detail-card-title">
+            <span class="detail-card-kicker">@Model.Subtitulo</span>
+            <h2>@Model.Titulo</h2>
+            <span class="detail-card-count">@Model.Filas.Count línea(s)</span>
+        </div>
+
+        <span class="detail-total">
+            <span class="detail-total-label">@Model.TextoTotal</span>
+            <strong>@Model.Total</strong>
+        </span>
+
+    </header>
+
+    <div class="detail-card-body">
+
+        <dl class="detail-fields">
+            @foreach (var dato in Model.Datos)
+            {
+                <div>
+                    <dt>@dato.Etiqueta</dt>
+                    <dd>@dato.Valor</dd>
+                </div>
+            }
+        </dl>
+
+        <div class="table-wrap">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        @foreach (string columna in Model.Columnas)
+                        {
+                            <th>@columna</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (string[] fila in Model.Filas)
+                    {
+                        <tr>
+                            @for (int i = 0; i < Model.Columnas.Length; i++)
+                            {
+                                <td>@(i < fila.Length ? fila[i] : "")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+            @if (Model.Filas.Count == 0)
+            {
+                <div class="table-empty">
+                    <i class="bi bi-inbox"></i>
+                    <p>Este documento no tiene líneas registradas.</p>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</article>

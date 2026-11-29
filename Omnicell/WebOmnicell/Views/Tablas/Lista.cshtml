@@ -17,6 +17,14 @@
             </div>
         }
 
+        @if (TempData["error"] is string avisoError)
+        {
+            <div class="flash-error">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>@avisoError</span>
+            </div>
+        }
+
         <!-- Encabezado del módulo -->
         <div class="catalog-toolbar">
 
@@ -24,7 +32,7 @@
                 <nav class="crumbs">
                     <a asp-controller="Tablas" asp-action="Index">
                         <i class="bi bi-grid"></i>
-                        Módulos
+                        Inicio
                     </a>
 
                     <i class="bi bi-chevron-right"></i>
@@ -39,6 +47,15 @@
             </div>
 
             <div class="toolbar-actions">
+
+                @if (!Model.ModoTarjetas)
+                {
+                    <button type="button" class="icon-btn" id="btn-densidad"
+                            title="Densidad cómoda (clic para compactar las filas)"
+                            aria-label="Cambiar la densidad de las filas">
+                        <i class="bi bi-arrows-collapse"></i>
+                    </button>
+                }
 
                 @if (Model.AccionEditar != null && Model.TextoNuevo != null)
                 {
@@ -76,16 +93,102 @@
                     </a>
                 }
 
-                <a class="clear-filters" asp-controller="Tablas" asp-action="Index">
-                    <i class="bi bi-arrow-left"></i>
-                    Módulos
-                </a>
-
             </div>
 
         </div>
 
 
+        @if (Model.ModoTarjetas)
+        {
+            <!-- Módulos con pocos registros: tarjetas de 3 por fila -->
+            <div class="card-scroll">
+
+                @if (Model.Tarjetas.Count == 0)
+                {
+                    <div class="table-empty">
+                        <i class="bi bi-inbox"></i>
+                        <p>No hay registros que coincidan con la búsqueda.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="card-grid">
+
+                        @foreach (TarjetaItem tarjeta in Model.Tarjetas)
+                        {
+                            <article class="data-card">
+
+                                <header class="data-card-head">
+                                    <span class="data-card-icon">
+                                        <i class="bi @tarjeta.Icono"></i>
+                                    </span>
+
+                                    <div class="data-card-title">
+                                        <h2>@tarjeta.Titulo</h2>
+
+                                        @if (!string.IsNullOrWhiteSpace(tarjeta.Descripcion))
+                                        {
+                                            <p title="@tarjeta.Descripcion">@tarjeta.Descripcion</p>
+                                        }
+                                    </div>
+                                </header>
+
+                                @if (tarjeta.Datos.Count > 0)
+                                {
+                                    <ul class="data-card-data">
+                                        @foreach (DatoTarjeta dato in tarjeta.Datos)
+                                        {
+                                            <li title="@dato.Texto">
+                                                <i class="bi @dato.Icono"></i>
+                                                <span>@dato.Texto</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+
+                                <footer class="data-card-foot">
+
+                                    @if (!string.IsNullOrWhiteSpace(tarjeta.Etiqueta))
+                                    {
+                                        <span class="data-card-tag">@tarjeta.Etiqueta</span>
+                                    }
+
+                                    <div class="data-card-actions">
+
+                                        @if (Model.AccionEditar != null)
+                                        {
+                                            <a class="row-action icono" asp-action="@Model.AccionEditar" asp-route-id="@tarjeta.Id" title="Editar" aria-label="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+
+                                        @if (Model.AccionEliminar != null)
+                                        {
+                                            <form class="row-form"
+                                                  method="post"
+                                                  asp-action="@Model.AccionEliminar"
+                                                  asp-route-id="@tarjeta.Id"
+                                                  onsubmit="return confirm('¿Dar de baja este registro?');">
+
+                                                <button type="submit" class="row-action icono danger" title="Eliminar" aria-label="Eliminar">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+                                </footer>
+                            </article>
+                        }
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
         <!-- Tabla -->
         <div class="table-wrap">
 
@@ -93,14 +196,14 @@
 
                 <thead>
                     <tr>
-                        @foreach (string columna in Model.Columnas)
+                        @for (int c = 0; c < Model.Columnas.Length; c++)
                         {
-                            <th>@columna</th>
+                            <th style="@(c < Model.Anchos.Length && Model.Anchos[c].Length > 0 ? "width:" + Model.Anchos[c] : null)">@Model.Columnas[c]</th>
                         }
 
-                        @if (Model.AccionEditar != null)
+                        @if (Model.AccionEditar != null || Model.AccionDetalle != null || Model.AccionEliminar != null)
                         {
-                            <th>Acciones</th>
+                            <th class="col-acciones">Acciones</th>
                         }
                     </tr>
                 </thead>
@@ -114,7 +217,7 @@
                         <tr class="@(alerta ? "fila-alerta" : null)">
                             @for (int i = 0; i < Model.Columnas.Length; i++)
                             {
-                                <td>
+                                <td title="@(i < fila.Length ? fila[i] : "")">
                                     @(i < fila.Length ? fila[i] : "")
                                     @if (alerta && i == Model.ColumnaAlerta)
                                     {
@@ -123,13 +226,46 @@
                                 </td>
                             }
 
-                            @if (Model.AccionEditar != null && f < Model.Ids.Count)
+                            @if (f < Model.Ids.Count &&
+                                 (Model.AccionEditar != null || Model.AccionDetalle != null || Model.AccionEliminar != null))
                             {
                                 <td class="row-actions">
-                                    <a class="row-link" asp-action="@Model.AccionEditar" asp-route-id="@Model.Ids[f]">
-                                        <i class="bi bi-pencil"></i>
-                                        Editar
-                                    </a>
+
+                                    @if (Model.AccionDetalle != null)
+                                    {
+                                        @* Abre la ficha en una ventana sobre el listado; sin JavaScript
+                                           el enlace lleva a la página completa del detalle. *@
+                                        <a class="row-action icono detalle"
+                                           asp-action="@Model.AccionDetalle"
+                                           asp-route-id="@Model.Ids[f]"
+                                           data-detalle-url="@Url.Action(Model.AccionDetalle, "Tablas", new { id = Model.Ids[f], parcial = true })"
+                                           title="Ver detalle" aria-label="Ver detalle">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    }
+
+                                    @if (Model.AccionEditar != null)
+                                    {
+                                        <a class="row-action icono" asp-action="@Model.AccionEditar" asp-route-id="@Model.Ids[f]" title="Editar" aria-label="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    }
+
+                                    @if (Model.AccionEliminar != null)
+                                    {
+                                        <form class="row-form"
+                                              method="post"
+                                              asp-action="@Model.AccionEliminar"
+                                              asp-route-id="@Model.Ids[f]"
+                                              onsubmit="return confirm('¿Dar de baja este registro?');">
+
+                                            <button type="submit" class="row-action icono danger" title="Eliminar" aria-label="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </form>
+                                    }
+
                                 </td>
                             }
                         </tr>
@@ -151,9 +287,12 @@
             }
 
         </div>
+        }
 
 
         <!-- Paginación -->
+        @if (Model.TotalPaginas > 1)
+        {
         <div class="pager">
 
             @if (Model.Pagina > 1)
@@ -199,6 +338,30 @@
             }
 
         </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- Ventana con la ficha de una venta o una compra -->
+<div class="detail-modal" id="detalle-modal" aria-hidden="true">
+
+    <div class="detail-modal-backdrop" data-cerrar-detalle></div>
+
+    <div class="detail-modal-card" role="dialog" aria-modal="true" aria-label="Detalle del documento">
+
+        <div class="detail-modal-bar">
+            <span class="detail-modal-title">Detalle</span>
+
+            <button type="button" class="icon-btn" data-cerrar-detalle
+                    title="Cerrar" aria-label="Cerrar el detalle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="detail-modal-body" id="detalle-modal-body"></div>
 
     </div>
 

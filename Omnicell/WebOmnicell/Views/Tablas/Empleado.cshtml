@@ -1,0 +1,183 @@
+@model WebOmnicell.Models.EmpleadoFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar empleado" : "Nuevo empleado";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool edicion = Model.Id.HasValue;
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Empleados">Empleados</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@(edicion ? "Editar" : "Nuevo")</span>
+                </nav>
+
+                <h1>@(edicion ? "Editar empleado" : "Nuevo empleado")</h1>
+
+                <p>El CI identifica al empleado y no se puede repetir.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Empleados">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarEmpleado">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="Nombres">Nombres</label>
+
+                        <input asp-for="Nombres" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="Nombres" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="PrimerApellido">Primer apellido</label>
+
+                        <input asp-for="PrimerApellido" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="PrimerApellido" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="SegundoApellido">Segundo apellido</label>
+
+                        <input asp-for="SegundoApellido" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="SegundoApellido" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Ci">CI</label>
+
+                        <input asp-for="Ci"
+                               inputmode="numeric"
+                               maxlength="15"
+                               autocomplete="off"
+                               placeholder="Solo números"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+
+                        <span asp-validation-for="Ci" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Celular">Celular</label>
+
+                        <input asp-for="Celular"
+                               inputmode="numeric"
+                               maxlength="9"
+                               autocomplete="off"
+                               placeholder="Solo números"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+
+                        <span asp-validation-for="Celular" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Cargo">Cargo</label>
+
+                        <input asp-for="Cargo" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="Cargo" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Direccion">Dirección</label>
+
+                        <input asp-for="Direccion" maxlength="60" autocomplete="off" />
+
+                        <span asp-validation-for="Direccion" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="IdSucursal">Sucursal</label>
+
+                        <select asp-for="IdSucursal">
+                            <option value="">— Seleccione —</option>
+
+                            @foreach (var sucursal in Model.Sucursales)
+                            {
+                                <option value="@sucursal.id">@sucursal.nombre</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="IdSucursal" class="validation-message"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        @(edicion ? "Guardar cambios" : "Registrar empleado")
+                    </button>
+
+                    <a class="clear-filters" asp-action="Empleados">Cancelar</a>
+
+                </div>
+
+            </form>
+
+
+            @if (edicion)
+            {
+                <form class="cliente-delete"
+                      method="post"
+                      asp-action="EliminarEmpleado"
+                      asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Dar de baja a este empleado?');">
+
+                    <button type="submit" class="btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Dar de baja
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

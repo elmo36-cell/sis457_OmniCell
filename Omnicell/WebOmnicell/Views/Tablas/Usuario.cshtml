@@ -1,0 +1,161 @@
+@model WebOmnicell.Models.UsuarioFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar usuario" : "Nuevo usuario";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool edicion = Model.Id.HasValue;
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Usuarios">Usuarios</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@(edicion ? "Editar" : "Nuevo")</span>
+                </nav>
+
+                <h1>@(edicion ? "Editar usuario" : "Nuevo usuario")</h1>
+
+                <p>El rol decide a qué módulos entra la cuenta.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Usuarios">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarUsuario">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="NombreUsuario">Nombre de usuario</label>
+
+                        <input asp-for="NombreUsuario" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="NombreUsuario" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Clave">Contraseña</label>
+
+                        <input asp-for="Clave"
+                               type="password"
+                               maxlength="60"
+                               autocomplete="new-password"
+                               placeholder="@(edicion ? "Dejar vacío para no cambiarla" : "Contraseña del usuario")" />
+
+                        <span asp-validation-for="Clave" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="IdEmpleado">Empleado</label>
+
+                        <select asp-for="IdEmpleado">
+                            <option value="">— Seleccione —</option>
+
+                            @foreach (var empleado in Model.Empleados)
+                            {
+                                <option value="@empleado.id">
+                                    @empleado.nombres @empleado.primerApellido
+                                </option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="IdEmpleado" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="IdRol">Rol</label>
+
+                        <select asp-for="IdRol">
+                            <option value="">— Seleccione —</option>
+
+                            @foreach (var rol in Model.Roles)
+                            {
+                                <option value="@rol.id">@rol.nombre</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="IdRol" class="validation-message"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        @(edicion ? "Guardar cambios" : "Registrar usuario")
+                    </button>
+
+                    <a class="clear-filters" asp-action="Usuarios">Cancelar</a>
+
+                </div>
+
+            </form>
+
+
+            @if (edicion && Model.EsUsuarioActual)
+            {
+                <p class="detail-note">
+                    Esta es la cuenta con la que estás trabajando: no se puede dar de baja
+                    para no dejar el panel sin acceso.
+                </p>
+            }
+            else if (edicion)
+            {
+                <form class="cliente-delete"
+                      method="post"
+                      asp-action="EliminarUsuario"
+                      asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Dar de baja a este usuario?');">
+
+                    <button type="submit" class="btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Dar de baja
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

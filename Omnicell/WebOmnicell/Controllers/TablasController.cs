@@ -1,36 +1,41 @@
+using System.Globalization;
+using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebOmnicell.Data;
 using WebOmnicell.Models;
 using WebOmnicell.Seguridad;
+using WebOmnicell.Servicios;
 
 namespace WebOmnicell.Controllers
 {
     /// <summary>
     /// Módulos de administración de las demás tablas. Replica los permisos del
     /// escritorio: el Administrador ve todo y el Vendedor solo Ventas (de su
-    /// sucursal) y Clientes. Cada listado trae 10 filas por página.
+    /// sucursal) y Clientes. Cada listado trae 13 filas por página.
     /// </summary>
     public class TablasController : Controller
     {
-        private const int TamanoPagina = 10;
+        private const int TamanoPagina = 13;
 
         private readonly LabOmnicellContext _context;
+        private readonly CorreoServicio _correo;
 
-        public TablasController(LabOmnicellContext context)
+        public TablasController(LabOmnicellContext context, CorreoServicio correo)
         {
             _context = context;
+            _correo = correo;
         }
 
-        // Panel con los módulos que puede usar el rol de la sesión.
+        // Los módulos se navegan desde el menú superior de la plantilla. Esta ruta
+        // queda como entrada directa al listado de ventas para los enlaces antiguos.
         [HttpGet]
         public IActionResult Index()
         {
             if (!Acceso.HaySesion(HttpContext.Session))
                 return RedirectToAction("IniciarSesion", "Account");
 
-            ViewBag.EsAdmin = Acceso.EsAdministrador(HttpContext.Session);
-            return View();
+            return RedirectToAction(nameof(Ventas));
         }
 
 
@@ -96,7 +101,9 @@ namespace WebOmnicell.Controllers
                     x.tipoPago ?? "—",
                     x.montoTotal.ToString("N2")
                 }).ToList(),
-                pag);
+                pag,
+                accionDetalle: "DetalleVenta",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -146,6 +153,7 @@ namespace WebOmnicell.Controllers
                 pag,
                 accionEditar: "Cliente",
                 textoNuevo: "Nuevo cliente",
+                accionEliminar: "EliminarCliente",
                 ids: pag.datos.Select(x => x.id).ToList());
         }
 
@@ -201,7 +209,375 @@ namespace WebOmnicell.Controllers
                     x.factura ?? "—",
                     x.costoTotal.ToString("N2")
                 }).ToList(),
-                pag);
+                pag,
+                accionDetalle: "DetalleCompra",
+                ids: pag.datos.Select(x => x.id).ToList());
+        }
+
+
+        // ------------------------ DETALLE DE UNA VENTA ------------------------
+
+        // Encabezado y líneas de la venta, igual que FrmDetalleVenta del escritorio.
+        // El Vendedor solo puede abrir las ventas de su propia sucursal.
+        [HttpGet]
+        // Con parcial=true devuelve solo la ficha, para abrirla en la ventana del listado.
+        public IActionResult DetalleVenta(int id, bool parcial = false)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            var venta = CargarVenta(id);
+
+            if (venta == null) return NotFound();
+
+            var compatibles = Compatibilidades();
+
+            var modelo = new DetalleDocumentoViewModel
+            {
+                Id = venta.Id,
+                PermiteCorreo = true,
+                Titulo = "Detalle de la venta",
+                Subtitulo = "Venta N.º " + venta.Id.ToString(),
+                AccionVolver = "Ventas",
+                TextoTotal = "Total de la venta",
+                Total = venta.MontoTotal.ToString("N2") + " Bs",
+                Columnas = new[]
+                {
+                    "SKU", "Marca", "Modelo", "Descripción", "Calidad", "Tecnología",
+                    "Cantidad", "Precio (Bs)", "Subtotal (Bs)", "Garantía"
+                },
+                Datos = new List<DatoDetalle>
+                {
+                    new DatoDetalle { Etiqueta = "N.º", Valor = venta.Id.ToString() },
+                    new DatoDetalle { Etiqueta = "Fecha", Valor = venta.FechaVenta.ToString("dd/MM/yyyy HH:mm") },
+                    new DatoDetalle { Etiqueta = "Cliente", Valor = venta.Cliente ?? "—" },
+                    new DatoDetalle { Etiqueta = "CI / NIT", Valor = venta.NitCi ?? "—" },
+                    new DatoDetalle { Etiqueta = "Vendedor", Valor = venta.Vendedor ?? "—" },
+                    new DatoDetalle { Etiqueta = "Sucursal", Valor = venta.Sucursal ?? "—" },
+                    new DatoDetalle { Etiqueta = "Tipo de pago", Valor = venta.TipoPago ?? "—" }
+                }
+            };
+
+            foreach (var linea in venta.Lineas)
+            {
+                string marca = "—";
+                string modeloPantalla = "—";
+
+                if (compatibles.TryGetValue(linea.IdPantalla, out var compatible))
+                {
+                    marca = compatible.Marca;
+                    modeloPantalla = compatible.Modelo;
+                }
+
+                modelo.Filas.Add(new[]
+                {
+                    linea.Sku,
+                    marca,
+                    modeloPantalla,
+                    linea.Descripcion,
+                    linea.Calidad,
+                    linea.Tecnologia,
+                    linea.Cantidad.ToString("0.##"),
+                    linea.PrecioUnitario.ToString("N2"),
+                    linea.Subtotal.ToString("N2"),
+                    string.IsNullOrWhiteSpace(linea.Garantia) ? "—" : linea.Garantia
+                });
+            }
+
+            return parcial ? PartialView("_Detalle", modelo) : View("Detalle", modelo);
+        }
+
+
+        // ----------------------- DETALLE DE UNA COMPRA ------------------------
+
+        // Encabezado y líneas de la compra, igual que FrmDetalleCompra del escritorio.
+        [HttpGet]
+        // Con parcial=true devuelve solo la ficha, para abrirla en la ventana del listado.
+        public IActionResult DetalleCompra(int id, bool parcial = false)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var cabecera = (from c in _context.Compra
+                            join p in _context.Proveedor on c.idProveedor equals p.id
+                            join e in _context.Empleado on c.idEmpleado equals e.id
+                            where c.id == id && c.estado == 1
+                            select new
+                            {
+                                c.id,
+                                c.fechaCompra,
+                                c.factura,
+                                c.costoTotal,
+                                Proveedor = p.razonSocial,
+                                p.pais,
+                                p.contactoPersona,
+                                p.telefono,
+                                Empleado = e.nombres + " " + e.primerApellido
+                            }).FirstOrDefault();
+
+            if (cabecera == null) return NotFound();
+
+            var compatibles = Compatibilidades();
+
+            var lineas = (from d in _context.CompraDetalle
+                          join p in _context.Pantalla on d.idPantalla equals p.id
+                          where d.idCompra == id && d.estado == 1
+                          orderby d.id
+                          select new
+                          {
+                              p.sku,
+                              p.descripcion,
+                              p.calidad,
+                              p.tecnologia,
+                              d.idPantalla,
+                              d.cantidad,
+                              d.costoUnitario,
+                              d.subtotal
+                          }).ToList();
+
+            var modelo = new DetalleDocumentoViewModel
+            {
+                Id = cabecera.id,
+                Titulo = "Detalle de la compra",
+                Subtitulo = "Compra N.º " + cabecera.id.ToString(),
+                AccionVolver = "Compras",
+                TextoTotal = "Costo total de la compra",
+                Total = cabecera.costoTotal.ToString("N2") + " Bs",
+                Columnas = new[]
+                {
+                    "SKU", "Marca", "Modelo", "Descripción", "Calidad", "Tecnología",
+                    "Cantidad", "Costo unitario (Bs)", "Subtotal (Bs)"
+                },
+                Datos = new List<DatoDetalle>
+                {
+                    new DatoDetalle { Etiqueta = "N.º", Valor = cabecera.id.ToString() },
+                    new DatoDetalle { Etiqueta = "Fecha", Valor = cabecera.fechaCompra.ToString("dd/MM/yyyy") },
+                    new DatoDetalle { Etiqueta = "Factura", Valor = cabecera.factura ?? "—" },
+                    new DatoDetalle { Etiqueta = "Proveedor", Valor = cabecera.Proveedor ?? "—" },
+                    new DatoDetalle { Etiqueta = "País", Valor = cabecera.pais ?? "—" },
+                    new DatoDetalle { Etiqueta = "Contacto", Valor = cabecera.contactoPersona ?? "—" },
+                    new DatoDetalle { Etiqueta = "Teléfono", Valor = cabecera.telefono ?? "—" },
+                    new DatoDetalle { Etiqueta = "Empleado", Valor = cabecera.Empleado ?? "—" }
+                }
+            };
+
+            foreach (var linea in lineas)
+            {
+                string marca = "—";
+                string modeloPantalla = "—";
+
+                if (compatibles.TryGetValue(linea.idPantalla, out var compatible))
+                {
+                    marca = compatible.Marca;
+                    modeloPantalla = compatible.Modelo;
+                }
+
+                modelo.Filas.Add(new[]
+                {
+                    linea.sku,
+                    marca,
+                    modeloPantalla,
+                    linea.descripcion,
+                    linea.calidad,
+                    linea.tecnologia,
+                    linea.cantidad.ToString("0.##"),
+                    linea.costoUnitario.ToString("N2"),
+                    linea.subtotal.ToString("N2")
+                });
+            }
+
+            return parcial ? PartialView("_Detalle", modelo) : View("Detalle", modelo);
+        }
+
+
+        // -------------------- FACTURA POR CORREO (VENTAS) ---------------------
+
+        // Envía la factura de una venta al correo escrito en la ficha.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EnviarFactura(int id, string? correo)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            correo = (correo ?? string.Empty).Trim();
+
+            if (!MailAddress.TryCreate(correo, out _))
+            {
+                TempData["error"] = "Escribe un correo válido para enviar la factura.";
+                return RedirectToAction(nameof(DetalleVenta), new { id });
+            }
+
+            var venta = CargarVenta(id);
+
+            if (venta == null) return NotFound();
+
+            if (!_correo.Habilitado)
+            {
+                TempData["error"] =
+                    "El correo no está configurado. Completa la sección \"Correo\" de appsettings.json y reinicia el sitio.";
+
+                return RedirectToAction(nameof(DetalleVenta), new { id });
+            }
+
+            bool enviado = _correo.Enviar(correo, "Factura de la venta N.º " + id + " - OmniCell",
+                                          FacturaCorreoHtml.Generar(venta.Factura()));
+
+            TempData[enviado ? "ok" : "error"] = enviado
+                ? "Factura enviada a " + correo + "."
+                : "No se pudo enviar el correo. Revisa los datos del servidor SMTP.";
+
+            return RedirectToAction(nameof(DetalleVenta), new { id });
+        }
+
+        // Lee una venta con sus líneas una sola vez: la usan la ficha del detalle y
+        // la factura del correo. Devuelve null si no existe o si el Vendedor pide
+        // una venta de otra sucursal.
+        private VentaDetallada? CargarVenta(int id)
+        {
+            var cabecera = (from v in _context.Venta
+                            join c in _context.Cliente on v.idCliente equals c.id
+                            join e in _context.Empleado on v.idEmpleado equals e.id
+                            join s in _context.Sucursal on v.idSucursal equals s.id
+                            where v.id == id && v.estado == 1
+                            select new
+                            {
+                                v.id,
+                                v.fechaVenta,
+                                v.tipoPago,
+                                v.montoTotal,
+                                v.idSucursal,
+                                Cliente = c.razonSocial ?? (c.nombres + " " + c.primerApellido),
+                                c.nitCi,
+                                Vendedor = e.nombres + " " + e.primerApellido,
+                                Sucursal = s.nombre
+                            }).FirstOrDefault();
+
+            if (cabecera == null) return null;
+
+            // El Vendedor solo ve (y manda) las ventas de su sucursal.
+            if (!Acceso.EsAdministrador(HttpContext.Session) &&
+                SucursalDelUsuario() != cabecera.idSucursal)
+                return null;
+
+            var lineas = (from d in _context.VentaDetalle
+                          join p in _context.Pantalla on d.idPantalla equals p.id
+                          where d.idVenta == id && d.estado == 1
+                          orderby d.id
+                          select new
+                          {
+                              p.sku,
+                              p.descripcion,
+                              p.calidad,
+                              p.tecnologia,
+                              d.idPantalla,
+                              d.cantidad,
+                              d.precioUnitario,
+                              d.subtotal,
+                              d.observacionGarantia
+                          }).ToList();
+
+            var venta = new VentaDetallada
+            {
+                Id = cabecera.id,
+                FechaVenta = cabecera.fechaVenta,
+                TipoPago = cabecera.tipoPago,
+                MontoTotal = cabecera.montoTotal,
+                Cliente = cabecera.Cliente,
+                NitCi = cabecera.nitCi,
+                Vendedor = cabecera.Vendedor,
+                Sucursal = cabecera.Sucursal
+            };
+
+            foreach (var linea in lineas)
+            {
+                venta.Lineas.Add(new LineaVenta
+                {
+                    Sku = linea.sku,
+                    Descripcion = linea.descripcion,
+                    Calidad = linea.calidad,
+                    Tecnologia = linea.tecnologia,
+                    IdPantalla = linea.idPantalla,
+                    Cantidad = linea.cantidad,
+                    PrecioUnitario = linea.precioUnitario,
+                    Subtotal = linea.subtotal,
+                    Garantia = linea.observacionGarantia
+                });
+            }
+
+            return venta;
+        }
+
+        // Venta con sus líneas: lo que necesitan la ficha y la factura del correo.
+        private sealed class VentaDetallada
+        {
+            public int Id { get; set; }
+            public DateTime FechaVenta { get; set; }
+            public string? TipoPago { get; set; }
+            public decimal MontoTotal { get; set; }
+            public string? Cliente { get; set; }
+            public string? NitCi { get; set; }
+            public string? Vendedor { get; set; }
+            public string? Sucursal { get; set; }
+            public List<LineaVenta> Lineas { get; set; } = new List<LineaVenta>();
+
+            // Los mismos datos con la forma que espera el HTML de la factura.
+            public FacturaCorreo Factura()
+            {
+                var factura = new FacturaCorreo
+                {
+                    Id = Id,
+                    Fecha = FechaVenta,
+                    Cliente = Cliente,
+                    NitCi = NitCi,
+                    Sucursal = Sucursal,
+                    TipoPago = TipoPago,
+                    Total = MontoTotal
+                };
+
+                foreach (var linea in Lineas)
+                {
+                    factura.Lineas.Add(new FacturaCorreoLinea
+                    {
+                        Sku = linea.Sku,
+                        Descripcion = linea.Descripcion,
+                        Cantidad = linea.Cantidad,
+                        PrecioUnitario = linea.PrecioUnitario,
+                        Subtotal = linea.Subtotal
+                    });
+                }
+
+                return factura;
+            }
+        }
+
+        private sealed class LineaVenta
+        {
+            public string Sku { get; set; } = string.Empty;
+            public string Descripcion { get; set; } = string.Empty;
+            public string Calidad { get; set; } = string.Empty;
+            public string Tecnologia { get; set; } = string.Empty;
+            public string? Garantia { get; set; }
+            public int IdPantalla { get; set; }
+            public decimal Cantidad { get; set; }
+            public decimal PrecioUnitario { get; set; }
+            public decimal Subtotal { get; set; }
+        }
+
+        // Marca y modelo de cada pantalla según Compatibilidad (la primera vigente).
+        private Dictionary<int, (string Marca, string Modelo)> Compatibilidades()
+        {
+            return (from c in _context.Compatibilidad
+                    join m in _context.Modelo on c.idModelo equals m.id
+                    join ma in _context.Marca on m.idMarca equals ma.id
+                    where c.estado == 1
+                    select new { c.idPantalla, Marca = ma.nombre, Modelo = m.nombre })
+                .ToList()
+                .GroupBy(x => x.idPantalla)
+                .ToDictionary(g => g.Key, g => (g.First().Marca, g.First().Modelo));
         }
 
 
@@ -244,7 +620,11 @@ namespace WebOmnicell.Controllers
                     x.contactoPersona ?? "—",
                     x.telefono ?? "—"
                 }).ToList(),
-                pag);
+                pag,
+                accionEditar: "Proveedor",
+                textoNuevo: "Nuevo proveedor",
+                accionEliminar: "EliminarProveedor",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -298,7 +678,11 @@ namespace WebOmnicell.Controllers
                     x.cargo ?? "—",
                     x.Sucursal
                 }).ToList(),
-                pag);
+                pag,
+                accionEditar: "Empleado",
+                textoNuevo: "Nuevo empleado",
+                accionEliminar: "EliminarEmpleado",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -351,7 +735,12 @@ namespace WebOmnicell.Controllers
                     x.Empleado,
                     x.Estado
                 }).ToList(),
-                pag);
+                pag,
+                anchos: new[] { "44px", "", "", "", "90px" },
+                accionEditar: "Usuario",
+                textoNuevo: "Nuevo usuario",
+                accionEliminar: "EliminarUsuario",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -405,7 +794,11 @@ namespace WebOmnicell.Controllers
                     x.precioVenta.ToString("N2"),
                     x.stockTotal.ToString("N0")
                 }).ToList(),
-                pag);
+                pag,
+                accionEditar: "Pantalla",
+                textoNuevo: "Nueva pantalla",
+                accionEliminar: "EliminarPantalla",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -590,7 +983,11 @@ namespace WebOmnicell.Controllers
                     x.nombre,
                     x.Modelos.ToString()
                 }).ToList(),
-                pag);
+                pag,
+                accionEditar: "Marca",
+                textoNuevo: "Nueva marca",
+                accionEliminar: "EliminarMarca",
+                ids: pag.datos.Select(x => x.id).ToList());
         }
 
 
@@ -632,7 +1029,289 @@ namespace WebOmnicell.Controllers
                     x.Marca,
                     x.nombre
                 }).ToList(),
-                pag);
+                pag,
+                accionEditar: "Modelo",
+                textoNuevo: "Nuevo modelo",
+                accionEliminar: "EliminarModelo",
+                ids: pag.datos.Select(x => x.id).ToList());
+        }
+
+
+        // ---------------------- MARCAS: ALTA, EDICIÓN Y BAJA -------------------
+
+        // Formulario de la marca. Con "id" carga una marca existente.
+        [HttpGet]
+        public IActionResult Marca(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new MarcaFormViewModel();
+
+            if (id.HasValue)
+            {
+                var marca = _context.Marca.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (marca == null) return NotFound();
+
+                modelo.Id = marca.id;
+                modelo.Nombre = marca.nombre;
+            }
+
+            return View(modelo);
+        }
+
+        // Guarda la marca: el nombre es obligatorio y no se repite entre las activas.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarMarca(MarcaFormViewModel marcaForm)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            // El parámetro no se llama "modelo" para no chocar con la clase Modelo.
+            var modelo = marcaForm;
+
+            modelo.Nombre = (modelo.Nombre ?? string.Empty).Trim();
+
+            if (modelo.Nombre.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Nombre), "Ingrese el nombre de la marca.");
+            else
+            {
+                var repetidas = _context.Marca
+                    .Where(x => x.estado == 1 && x.nombre.ToLower() == modelo.Nombre.ToLower());
+
+                if (modelo.Id.HasValue)
+                    repetidas = repetidas.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidas.Any())
+                    ModelState.AddModelError(nameof(modelo.Nombre), "Ya existe una marca con ese nombre.");
+            }
+
+            if (!ModelState.IsValid)
+                return View("Marca", modelo);
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            if (modelo.Id.HasValue)
+            {
+                var marca = _context.Marca.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                if (marca == null) return NotFound();
+
+                marca.nombre = modelo.Nombre;
+                marca.usuarioRegistro = usuario;
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Marca actualizada correctamente.";
+            }
+            else
+            {
+                _context.Marca.Add(new Marca
+                {
+                    nombre = modelo.Nombre,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                });
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Marca registrada correctamente.";
+            }
+
+            return RedirectToAction(nameof(Marcas));
+        }
+
+        // Baja lógica. Una marca con modelos activos no se puede dar de baja.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarMarca(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var marca = _context.Marca.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (marca == null) return NotFound();
+
+            int modelos = _context.Modelo.Count(x => x.idMarca == id && x.estado == 1);
+
+            if (modelos > 0)
+            {
+                TempData["error"] = "No se puede dar de baja la marca " + marca.nombre +
+                                    ": tiene " + modelos + " modelo(s) activo(s).";
+
+                return RedirectToAction(nameof(Marcas));
+            }
+
+            marca.estado = -1;
+            marca.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Marca dada de baja correctamente.";
+            return RedirectToAction(nameof(Marcas));
+        }
+
+
+        // ---------------------- MODELOS: ALTA, EDICIÓN Y BAJA ------------------
+
+        // Formulario del modelo. Con "id" carga uno existente.
+        [HttpGet]
+        public IActionResult Modelo(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new ModeloFormViewModel();
+
+            if (id.HasValue)
+            {
+                var fila = _context.Modelo.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (fila == null) return NotFound();
+
+                modelo.Id = fila.id;
+                modelo.IdMarca = fila.idMarca;
+                modelo.Nombre = fila.nombre;
+            }
+
+            PrepararModelo(modelo);
+            return View(modelo);
+        }
+
+        // Guarda el modelo: depende de una marca activa y no se repite dentro de ella.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarModelo(ModeloFormViewModel modelo)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            modelo.Nombre = (modelo.Nombre ?? string.Empty).Trim();
+
+            if (modelo.Nombre.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Nombre), "Ingrese el nombre del modelo.");
+
+            bool marcaValida = modelo.IdMarca.HasValue &&
+                               _context.Marca.Any(x => x.id == modelo.IdMarca.Value && x.estado == 1);
+
+            if (!marcaValida)
+                ModelState.AddModelError(nameof(modelo.IdMarca), "Seleccione una marca activa.");
+
+            if (modelo.Nombre.Length > 0 && marcaValida)
+            {
+                var repetidos = _context.Modelo.Where(x =>
+                    x.estado == 1 &&
+                    x.idMarca == modelo.IdMarca!.Value &&
+                    x.nombre.ToLower() == modelo.Nombre.ToLower());
+
+                if (modelo.Id.HasValue)
+                    repetidos = repetidos.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidos.Any())
+                    ModelState.AddModelError(nameof(modelo.Nombre), "Esa marca ya tiene un modelo con ese nombre.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                PrepararModelo(modelo);
+                return View("Modelo", modelo);
+            }
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            if (modelo.Id.HasValue)
+            {
+                var fila = _context.Modelo.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                if (fila == null) return NotFound();
+
+                fila.idMarca = modelo.IdMarca!.Value;
+                fila.nombre = modelo.Nombre;
+                fila.usuarioRegistro = usuario;
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Modelo actualizado correctamente.";
+            }
+            else
+            {
+                _context.Modelo.Add(new Modelo
+                {
+                    idMarca = modelo.IdMarca!.Value,
+                    nombre = modelo.Nombre,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                });
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Modelo registrado correctamente.";
+            }
+
+            return RedirectToAction(nameof(Modelos));
+        }
+
+        // Baja lógica. Un modelo que todavía usa alguna pantalla no se da de baja.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarModelo(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var fila = _context.Modelo.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (fila == null) return NotFound();
+
+            int pantallas = _context.Compatibilidad.Count(x => x.idModelo == id && x.estado == 1);
+
+            if (pantallas > 0)
+            {
+                TempData["error"] = "No se puede dar de baja el modelo " + fila.nombre +
+                                    ": lo usan " + pantallas + " pantalla(s) del catálogo.";
+
+                return RedirectToAction(nameof(Modelos));
+            }
+
+            fila.estado = -1;
+            fila.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Modelo dado de baja correctamente.";
+            return RedirectToAction(nameof(Modelos));
+        }
+
+        // Marcas activas del desplegable del modelo.
+        private void PrepararModelo(ModeloFormViewModel modelo)
+        {
+            modelo.Marcas = _context.Marca
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.nombre)
+                .ToList();
         }
 
 
@@ -674,7 +1353,19 @@ namespace WebOmnicell.Controllers
                     x.direccion ?? "—",
                     x.telefono ?? "—"
                 }).ToList(),
-                pag);
+                pag,
+                tarjetas: pag.datos.Select(x => new TarjetaItem
+                {
+                    Id = x.id,
+                    Titulo = x.nombre,
+                    Icono = "bi-shop",
+                    Datos = new List<DatoTarjeta>
+                    {
+                        new DatoTarjeta { Icono = "bi-geo-alt", Texto = x.ciudad ?? "Sin ciudad registrada" },
+                        new DatoTarjeta { Icono = "bi-signpost-split", Texto = x.direccion ?? "Sin dirección registrada" },
+                        new DatoTarjeta { Icono = "bi-telephone", Texto = x.telefono ?? "Sin teléfono registrado" }
+                    }
+                }).ToList());
         }
 
 
@@ -718,7 +1409,17 @@ namespace WebOmnicell.Controllers
                     x.descripcion ?? "—",
                     x.Usuarios.ToString()
                 }).ToList(),
-                pag);
+                pag,
+                tarjetas: pag.datos.Select(x => new TarjetaItem
+                {
+                    Id = x.id,
+                    Titulo = x.nombre,
+                    Icono = "bi-shield-lock",
+                    Descripcion = string.IsNullOrWhiteSpace(x.descripcion)
+                        ? "Sin descripción registrada"
+                        : x.descripcion,
+                    Etiqueta = x.Usuarios == 1 ? "1 usuario" : x.Usuarios + " usuarios"
+                }).ToList());
         }
 
 
@@ -916,7 +1617,831 @@ namespace WebOmnicell.Controllers
         }
 
 
+
+        // ------------------ EMPLEADOS: ALTA, EDICIÓN Y BAJA ------------------
+
+        // Formulario del empleado. Con "id" carga un empleado existente.
+        [HttpGet]
+        public IActionResult Empleado(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new EmpleadoFormViewModel();
+
+            if (id.HasValue)
+            {
+                var empleado = _context.Empleado.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (empleado == null) return NotFound();
+
+                modelo.Id = empleado.id;
+                modelo.Nombres = empleado.nombres;
+                modelo.PrimerApellido = empleado.primerApellido;
+                modelo.SegundoApellido = empleado.segundoApellido;
+                modelo.Ci = empleado.ci;
+                modelo.Celular = empleado.celular.HasValue
+                    ? empleado.celular.Value.ToString(CultureInfo.InvariantCulture)
+                    : string.Empty;
+                modelo.Direccion = empleado.direccion;
+                modelo.Cargo = empleado.cargo;
+                modelo.IdSucursal = empleado.idSucursal;
+            }
+
+            PrepararEmpleado(modelo);
+            return View(modelo);
+        }
+
+        // Guarda el empleado con las reglas de EmpleadoCln.crear / actualizar:
+        // CI único, sucursal activa y usuario que lo registra.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarEmpleado(EmpleadoFormViewModel modelo)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            modelo.Nombres = (modelo.Nombres ?? string.Empty).Trim();
+            modelo.PrimerApellido = (modelo.PrimerApellido ?? string.Empty).Trim();
+            modelo.SegundoApellido = (modelo.SegundoApellido ?? string.Empty).Trim();
+            modelo.Ci = (modelo.Ci ?? string.Empty).Trim();
+            modelo.Celular = (modelo.Celular ?? string.Empty).Trim();
+            modelo.Direccion = (modelo.Direccion ?? string.Empty).Trim();
+            modelo.Cargo = (modelo.Cargo ?? string.Empty).Trim();
+
+            if (modelo.Nombres.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Nombres), "Ingrese los nombres del empleado.");
+
+            if (modelo.PrimerApellido.Length == 0)
+                ModelState.AddModelError(nameof(modelo.PrimerApellido), "Ingrese el primer apellido del empleado.");
+
+            // Mismo control de duplicados que hace el escritorio antes de insertar.
+            if (modelo.Ci.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Ci), "Ingrese el CI del empleado.");
+            else if (!modelo.Ci.All(char.IsDigit))
+                ModelState.AddModelError(nameof(modelo.Ci), "El CI solo admite números.");
+            else
+            {
+                var repetidos = _context.Empleado.Where(x => x.estado == 1 && x.ci == modelo.Ci);
+
+                if (modelo.Id.HasValue)
+                    repetidos = repetidos.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidos.Any())
+                    ModelState.AddModelError(nameof(modelo.Ci), "Ya existe un empleado con ese CI.");
+            }
+
+            long? celular = null;
+
+            if (modelo.Celular.Length > 0)
+            {
+                if (!modelo.Celular.All(char.IsDigit))
+                    ModelState.AddModelError(nameof(modelo.Celular), "El celular solo admite números.");
+                else if (modelo.Celular.Length < 6 || modelo.Celular.Length > 9)
+                    ModelState.AddModelError(nameof(modelo.Celular), "El celular debe tener entre 6 y 9 dígitos.");
+                else
+                    celular = long.Parse(modelo.Celular, CultureInfo.InvariantCulture);
+            }
+
+            bool sucursalValida = modelo.IdSucursal.HasValue &&
+                                  _context.Sucursal.Any(x => x.id == modelo.IdSucursal.Value && x.estado == 1);
+
+            if (!sucursalValida)
+                ModelState.AddModelError(nameof(modelo.IdSucursal), "Seleccione una sucursal activa.");
+
+            if (!ModelState.IsValid)
+            {
+                PrepararEmpleado(modelo);
+                return View("Empleado", modelo);
+            }
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            if (modelo.Id.HasValue)
+            {
+                var empleado = _context.Empleado.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                if (empleado == null) return NotFound();
+
+                empleado.idSucursal = modelo.IdSucursal!.Value;
+                empleado.nombres = modelo.Nombres;
+                empleado.primerApellido = modelo.PrimerApellido;
+                empleado.segundoApellido = Opcional(modelo.SegundoApellido);
+                empleado.ci = modelo.Ci;
+                empleado.celular = celular;
+                empleado.direccion = Opcional(modelo.Direccion);
+                empleado.cargo = Opcional(modelo.Cargo);
+                empleado.usuarioRegistro = usuario;
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Empleado actualizado correctamente.";
+            }
+            else
+            {
+                _context.Empleado.Add(new Empleado
+                {
+                    idSucursal = modelo.IdSucursal!.Value,
+                    nombres = modelo.Nombres,
+                    primerApellido = modelo.PrimerApellido,
+                    segundoApellido = Opcional(modelo.SegundoApellido),
+                    ci = modelo.Ci,
+                    celular = celular,
+                    direccion = Opcional(modelo.Direccion),
+                    cargo = Opcional(modelo.Cargo),
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                });
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Empleado registrado correctamente.";
+            }
+
+            return RedirectToAction(nameof(Empleados));
+        }
+
+        // Baja lógica, igual que EmpleadoCln.eliminar: no se borra la fila.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarEmpleado(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var empleado = _context.Empleado.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (empleado == null) return NotFound();
+
+            empleado.estado = -1;
+            empleado.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Empleado dado de baja correctamente.";
+            return RedirectToAction(nameof(Empleados));
+        }
+
+        // Sucursales activas del desplegable (EmpleadoCln.listarSucursalCombo).
+        private void PrepararEmpleado(EmpleadoFormViewModel modelo)
+        {
+            modelo.Sucursales = _context.Sucursal
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.nombre)
+                .ToList();
+        }
+
+
+        // ------------------ PROVEEDORES: ALTA, EDICIÓN Y BAJA -----------------
+
+        // Formulario del proveedor. Con "id" carga uno existente.
+        [HttpGet]
+        public IActionResult Proveedor(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new ProveedorFormViewModel();
+
+            if (id.HasValue)
+            {
+                var proveedor = _context.Proveedor.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (proveedor == null) return NotFound();
+
+                modelo.Id = proveedor.id;
+                modelo.RazonSocial = proveedor.razonSocial;
+                modelo.Pais = proveedor.pais;
+                modelo.ContactoPersona = proveedor.contactoPersona;
+                modelo.Telefono = proveedor.telefono;
+            }
+
+            return View(modelo);
+        }
+
+        // Guarda el proveedor con las reglas de ProveedorCln.crear / actualizar:
+        // la razón social es obligatoria y no se repite.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarProveedor(ProveedorFormViewModel modelo)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            modelo.RazonSocial = (modelo.RazonSocial ?? string.Empty).Trim();
+            modelo.Pais = (modelo.Pais ?? string.Empty).Trim();
+            modelo.ContactoPersona = (modelo.ContactoPersona ?? string.Empty).Trim();
+            modelo.Telefono = (modelo.Telefono ?? string.Empty).Trim();
+
+            if (modelo.RazonSocial.Length == 0)
+                ModelState.AddModelError(nameof(modelo.RazonSocial), "Ingrese la razón social del proveedor.");
+            else
+            {
+                var repetidos = _context.Proveedor.Where(x => x.estado == 1 && x.razonSocial == modelo.RazonSocial);
+
+                if (modelo.Id.HasValue)
+                    repetidos = repetidos.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidos.Any())
+                    ModelState.AddModelError(nameof(modelo.RazonSocial), "Ya existe un proveedor con esa razón social.");
+            }
+
+            if (!ModelState.IsValid)
+                return View("Proveedor", modelo);
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            if (modelo.Id.HasValue)
+            {
+                var proveedor = _context.Proveedor.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                if (proveedor == null) return NotFound();
+
+                proveedor.razonSocial = modelo.RazonSocial;
+                proveedor.pais = Opcional(modelo.Pais);
+                proveedor.contactoPersona = Opcional(modelo.ContactoPersona);
+                proveedor.telefono = Opcional(modelo.Telefono);
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Proveedor actualizado correctamente.";
+            }
+            else
+            {
+                _context.Proveedor.Add(new Proveedor
+                {
+                    razonSocial = modelo.RazonSocial,
+                    pais = Opcional(modelo.Pais),
+                    contactoPersona = Opcional(modelo.ContactoPersona),
+                    telefono = Opcional(modelo.Telefono),
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                });
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Proveedor registrado correctamente.";
+            }
+
+            return RedirectToAction(nameof(Proveedores));
+        }
+
+        // Baja lógica, igual que ProveedorCln.eliminar.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarProveedor(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var proveedor = _context.Proveedor.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (proveedor == null) return NotFound();
+
+            proveedor.estado = -1;
+            proveedor.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Proveedor dado de baja correctamente.";
+            return RedirectToAction(nameof(Proveedores));
+        }
+
+
+        // -------------------- USUARIOS: ALTA, EDICIÓN Y BAJA -------------------
+
+        // Formulario del usuario. Con "id" carga uno existente.
+        [HttpGet]
+        public IActionResult Usuario(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new UsuarioFormViewModel();
+
+            if (id.HasValue)
+            {
+                var usuario = _context.Usuario.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (usuario == null) return NotFound();
+
+                modelo.Id = usuario.id;
+                modelo.IdEmpleado = usuario.idEmpleado;
+                modelo.IdRol = usuario.idRol;
+                modelo.NombreUsuario = usuario.nombreUsuario;
+                modelo.EsUsuarioActual = usuario.nombreUsuario ==
+                                         (HttpContext.Session.GetString("usuario") ?? string.Empty);
+            }
+
+            PrepararUsuario(modelo);
+            return View(modelo);
+        }
+
+        // Guarda el usuario con las reglas de UsuarioCln.crear / actualizar: el nombre
+        // no se repite, el rol y el empleado son obligatorios y la clave se cifra con
+        // el mismo algoritmo del escritorio. Al editar, la clave vacía no se cambia.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarUsuario(UsuarioFormViewModel modelo)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            modelo.NombreUsuario = (modelo.NombreUsuario ?? string.Empty).Trim();
+            modelo.Clave = (modelo.Clave ?? string.Empty).Trim();
+
+            if (modelo.NombreUsuario.Length == 0)
+                ModelState.AddModelError(nameof(modelo.NombreUsuario), "Ingrese el nombre de usuario.");
+            else
+            {
+                var repetidos = _context.Usuario.Where(x => x.estado == 1 && x.nombreUsuario == modelo.NombreUsuario);
+
+                if (modelo.Id.HasValue)
+                    repetidos = repetidos.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidos.Any())
+                    ModelState.AddModelError(nameof(modelo.NombreUsuario), "Ya existe un usuario con ese nombre.");
+            }
+
+            bool empleadoValido = modelo.IdEmpleado.HasValue &&
+                                  _context.Empleado.Any(x => x.id == modelo.IdEmpleado.Value && x.estado == 1);
+
+            if (!empleadoValido)
+                ModelState.AddModelError(nameof(modelo.IdEmpleado), "Seleccione un empleado activo.");
+
+            bool rolValido = modelo.IdRol.HasValue &&
+                             _context.Rol.Any(x => x.id == modelo.IdRol.Value && x.estado == 1);
+
+            if (!rolValido)
+                ModelState.AddModelError(nameof(modelo.IdRol), "Seleccione un rol activo.");
+
+            // La clave solo es obligatoria al crear: al editar, vacía significa "no cambiar".
+            if (!modelo.Id.HasValue && modelo.Clave.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Clave), "Ingrese la contraseña del usuario.");
+
+            if (!ModelState.IsValid)
+            {
+                PrepararUsuario(modelo);
+                return View("Usuario", modelo);
+            }
+
+            string usuarioLog = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            if (modelo.Id.HasValue)
+            {
+                var usuario = _context.Usuario.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                if (usuario == null) return NotFound();
+
+                usuario.idEmpleado = modelo.IdEmpleado!.Value;
+                usuario.idRol = modelo.IdRol!.Value;
+                usuario.nombreUsuario = modelo.NombreUsuario;
+
+                if (modelo.Clave.Length > 0)
+                    usuario.clave = Clave.Cifrar(modelo.Clave);
+
+                usuario.usuarioRegistro = usuarioLog;
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Usuario actualizado correctamente.";
+            }
+            else
+            {
+                _context.Usuario.Add(new Usuario
+                {
+                    idEmpleado = modelo.IdEmpleado!.Value,
+                    idRol = modelo.IdRol!.Value,
+                    nombreUsuario = modelo.NombreUsuario,
+                    clave = Clave.Cifrar(modelo.Clave),
+                    usuarioRegistro = usuarioLog,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                });
+
+                _context.SaveChanges();
+
+                TempData["ok"] = "Usuario registrado correctamente.";
+            }
+
+            return RedirectToAction(nameof(Usuarios));
+        }
+
+        // Baja lógica, igual que UsuarioCln.eliminar. La cuenta con la que se está
+        // trabajando no se puede desactivar: dejaría el panel sin acceso.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarUsuario(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var usuario = _context.Usuario.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (usuario == null) return NotFound();
+
+            if (usuario.nombreUsuario == (HttpContext.Session.GetString("usuario") ?? string.Empty))
+                return RedirectToAction(nameof(Usuario), new { id });
+
+            usuario.estado = -1;
+            usuario.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Usuario dado de baja correctamente.";
+            return RedirectToAction(nameof(Usuarios));
+        }
+
+        // Empleados y roles activos de los desplegables (UsuarioCln.listarEmpleadosCombo
+        // y listarRolesCombo).
+        private void PrepararUsuario(UsuarioFormViewModel modelo)
+        {
+            modelo.Empleados = _context.Empleado
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.nombres)
+                .ThenBy(x => x.primerApellido)
+                .ToList();
+
+            modelo.Roles = _context.Rol
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.nombre)
+                .ToList();
+        }
+
+
+        // -------------------- PANTALLAS: ALTA, EDICIÓN Y BAJA ------------------
+
+        // Formulario de la pantalla. Con "id" carga una existente junto con su marca
+        // y modelo (los de la tabla Compatibilidad, que usa el catálogo).
+        [HttpGet]
+        public IActionResult Pantalla(int? id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var modelo = new PantallaFormViewModel();
+
+            if (id.HasValue)
+            {
+                var pantalla = _context.Pantalla.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+
+                if (pantalla == null) return NotFound();
+
+                modelo.Id = pantalla.id;
+                modelo.Sku = pantalla.sku;
+                modelo.Descripcion = pantalla.descripcion;
+                modelo.Calidad = pantalla.calidad;
+                modelo.Tecnologia = pantalla.tecnologia;
+                modelo.PrecioVenta = pantalla.precioVenta.ToString("0.00", CultureInfo.InvariantCulture);
+                modelo.StockTotal = pantalla.stockTotal;
+
+                var compatible = (from c in _context.Compatibilidad
+                                  join m in _context.Modelo on c.idModelo equals m.id
+                                  join ma in _context.Marca on m.idMarca equals ma.id
+                                  where c.idPantalla == pantalla.id && c.estado == 1
+                                  select new { Marca = ma.nombre, Modelo = m.nombre }).FirstOrDefault();
+
+                if (compatible != null)
+                {
+                    modelo.Marca = compatible.Marca;
+                    modelo.Modelo = compatible.Modelo;
+                }
+            }
+
+            PrepararPantalla(modelo);
+            return View(modelo);
+        }
+
+        // Guarda la pantalla con las reglas de PantallaCln: SKU único, marca y modelo
+        // se registran en Compatibilidad (creándolos si no existen) y el stock no se
+        // toca (arranca en 0 y lo mueven compras y ventas).
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarPantalla(PantallaFormViewModel datos)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            // El parámetro no se llama "modelo" a propósito: la clase tiene una
+            // propiedad Modelo y MVC avisa que el binding puede confundir ambos nombres.
+            var modelo = datos;
+
+            modelo.Sku = (modelo.Sku ?? string.Empty).Trim();
+            modelo.Descripcion = (modelo.Descripcion ?? string.Empty).Trim();
+            modelo.Calidad = (modelo.Calidad ?? string.Empty).Trim();
+            modelo.Tecnologia = (modelo.Tecnologia ?? string.Empty).Trim();
+            modelo.PrecioVenta = (modelo.PrecioVenta ?? string.Empty).Trim();
+            modelo.Marca = (modelo.Marca ?? string.Empty).Trim();
+            modelo.Modelo = (modelo.Modelo ?? string.Empty).Trim();
+
+            if (modelo.Sku.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Sku), "Ingrese el SKU de la pantalla.");
+            else
+            {
+                var repetidas = _context.Pantalla.Where(x => x.estado == 1 && x.sku == modelo.Sku);
+
+                if (modelo.Id.HasValue)
+                    repetidas = repetidas.Where(x => x.id != modelo.Id.Value);
+
+                if (repetidas.Any())
+                    ModelState.AddModelError(nameof(modelo.Sku), "Ya existe una pantalla con ese SKU.");
+            }
+
+            if (modelo.Descripcion.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Descripcion), "Ingrese la descripción de la pantalla.");
+
+            if (modelo.Calidad.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Calidad), "Indique la calidad de la pantalla.");
+
+            if (modelo.Tecnologia.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Tecnologia), "Indique la tecnología de la pantalla.");
+
+            // Precio con punto decimal, como lo envía el input number del navegador.
+            decimal precio = 0;
+            bool precioValido = decimal.TryParse(modelo.PrecioVenta, NumberStyles.Number,
+                                                 CultureInfo.InvariantCulture, out precio);
+
+            if (!precioValido)
+                ModelState.AddModelError(nameof(modelo.PrecioVenta), "Ingrese un precio válido (ej. 1500.00).");
+            else if (precio < 0 || precio > 9999999.99m)
+                ModelState.AddModelError(nameof(modelo.PrecioVenta), "El precio debe estar entre 0 y 9.999.999,99.");
+
+            // El modelo vive dentro de una marca: no se puede guardar uno sin la otra.
+            if (modelo.Marca.Length == 0 && modelo.Modelo.Length > 0)
+                ModelState.AddModelError(nameof(modelo.Marca), "Indique también la marca del modelo.");
+
+            if (modelo.Marca.Length > 0 && modelo.Modelo.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Modelo), "Indique el modelo para esa marca.");
+
+            if (!ModelState.IsValid)
+            {
+                PrepararPantalla(modelo);
+                return View("Pantalla", modelo);
+            }
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            // Igual que registrarConCompatibilidad: pantalla, marca, modelo y
+            // compatibilidad se confirman juntos o no se guarda ninguno.
+            using var transaccion = _context.Database.BeginTransaction();
+
+            try
+            {
+                if (modelo.Id.HasValue)
+                {
+                    var pantalla = _context.Pantalla.FirstOrDefault(x => x.id == modelo.Id.Value && x.estado == 1);
+
+                    if (pantalla == null) return NotFound();
+
+                    pantalla.sku = modelo.Sku;
+                    pantalla.descripcion = modelo.Descripcion;
+                    pantalla.calidad = modelo.Calidad;
+                    pantalla.tecnologia = modelo.Tecnologia;
+                    pantalla.precioVenta = precio;
+                    pantalla.usuarioRegistro = usuario;
+
+                    if (modelo.Marca.Length > 0)
+                    {
+                        int idModelo = AsegurarModelo(modelo.Marca, modelo.Modelo, usuario);
+
+                        var compatible = _context.Compatibilidad
+                            .FirstOrDefault(x => x.idPantalla == pantalla.id && x.estado == 1);
+
+                        if (compatible == null)
+                        {
+                            _context.Compatibilidad.Add(new Compatibilidad
+                            {
+                                idPantalla = pantalla.id,
+                                idModelo = idModelo,
+                                usuarioRegistro = usuario,
+                                fechaRegistro = DateTime.Now,
+                                estado = 1
+                            });
+                        }
+                        else
+                        {
+                            compatible.idModelo = idModelo;
+                        }
+                    }
+                    else
+                    {
+                        // Se borraron marca y modelo: la compatibilidad vigente se da de baja.
+                        foreach (var compatible in _context.Compatibilidad
+                                     .Where(x => x.idPantalla == pantalla.id && x.estado == 1)
+                                     .ToList())
+                        {
+                            compatible.estado = -1;
+                        }
+                    }
+
+                    _context.SaveChanges();
+
+                    TempData["ok"] = "Pantalla actualizada correctamente.";
+                }
+                else
+                {
+                    int? idModelo = null;
+
+                    if (modelo.Marca.Length > 0)
+                        idModelo = AsegurarModelo(modelo.Marca, modelo.Modelo, usuario);
+
+                    var nueva = new Pantalla
+                    {
+                        sku = modelo.Sku,
+                        descripcion = modelo.Descripcion,
+                        calidad = modelo.Calidad,
+                        tecnologia = modelo.Tecnologia,
+                        precioVenta = precio,
+                        stockTotal = 0,
+                        usuarioRegistro = usuario,
+                        fechaRegistro = DateTime.Now,
+                        estado = 1
+                    };
+
+                    _context.Pantalla.Add(nueva);
+                    _context.SaveChanges();
+
+                    if (idModelo.HasValue)
+                    {
+                        _context.Compatibilidad.Add(new Compatibilidad
+                        {
+                            idPantalla = nueva.id,
+                            idModelo = idModelo.Value,
+                            usuarioRegistro = usuario,
+                            fechaRegistro = DateTime.Now,
+                            estado = 1
+                        });
+
+                        _context.SaveChanges();
+                    }
+
+                    TempData["ok"] = "Pantalla registrada correctamente.";
+                }
+
+                transaccion.Commit();
+            }
+            catch
+            {
+                transaccion.Rollback();
+                throw;
+            }
+
+            return RedirectToAction(nameof(Pantallas));
+        }
+
+        // Baja lógica, igual que PantallaCln.eliminar.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EliminarPantalla(int id)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var pantalla = _context.Pantalla.FirstOrDefault(x => x.id == id && x.estado == 1);
+
+            if (pantalla == null) return NotFound();
+
+            pantalla.estado = -1;
+            pantalla.usuarioRegistro = HttpContext.Session.GetString("usuario") ?? string.Empty;
+
+            _context.SaveChanges();
+
+            TempData["ok"] = "Pantalla dada de baja correctamente.";
+            return RedirectToAction(nameof(Pantallas));
+        }
+
+        // Devuelve el id del modelo, creando la marca y el modelo si todavía no existen
+        // (o reactivándolos si estaban dados de baja).
+        private int AsegurarModelo(string nombreMarca, string nombreModelo, string usuario)
+        {
+            var marca = _context.Marca.FirstOrDefault(x => x.nombre.ToLower() == nombreMarca.ToLower());
+
+            if (marca == null)
+            {
+                marca = new Marca
+                {
+                    nombre = nombreMarca,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                };
+
+                _context.Marca.Add(marca);
+                _context.SaveChanges();
+            }
+            else if (marca.estado != 1)
+            {
+                marca.estado = 1;
+                marca.usuarioRegistro = usuario;
+                _context.SaveChanges();
+            }
+
+            var modelo = _context.Modelo.FirstOrDefault(x =>
+                x.idMarca == marca.id && x.nombre.ToLower() == nombreModelo.ToLower());
+
+            if (modelo == null)
+            {
+                modelo = new Modelo
+                {
+                    idMarca = marca.id,
+                    nombre = nombreModelo,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = DateTime.Now,
+                    estado = 1
+                };
+
+                _context.Modelo.Add(modelo);
+                _context.SaveChanges();
+            }
+            else if (modelo.estado != 1)
+            {
+                modelo.estado = 1;
+                modelo.usuarioRegistro = usuario;
+                _context.SaveChanges();
+            }
+
+            return modelo.id;
+        }
+
+        // Calidades, tecnologías, marcas y modelos que ya existen, para sugerir
+        // mientras se escribe y no llenar la tabla de variantes del mismo valor.
+        private void PrepararPantalla(PantallaFormViewModel modelo)
+        {
+            modelo.Calidades = _context.Pantalla
+                .Where(x => x.estado == 1 && x.calidad != "")
+                .Select(x => x.calidad)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            modelo.Tecnologias = _context.Pantalla
+                .Where(x => x.estado == 1 && x.tecnologia != "")
+                .Select(x => x.tecnologia)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            modelo.Marcas = _context.Marca
+                .Where(x => x.estado == 1)
+                .Select(x => x.nombre)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            modelo.Modelos = _context.Modelo
+                .Where(x => x.estado == 1)
+                .Select(x => x.nombre)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+        }
+
+
         // ----------------------------- AUXILIARES -----------------------------
+
+        // Texto opcional: se guarda nulo cuando queda vacío, como en el escritorio.
+        private static string? Opcional(string? texto)
+        {
+            return string.IsNullOrWhiteSpace(texto) ? null : texto;
+        }
 
         // Devuelve la sucursal del empleado logueado (para filtrar ventas).
         private int? SucursalDelUsuario()
@@ -930,7 +2455,7 @@ namespace WebOmnicell.Controllers
                 .FirstOrDefault();
         }
 
-        // Calcula el total, la página válida y las 10 filas que se muestran.
+        // Calcula el total, la página válida y las 13 filas que se muestran.
         private static (List<T> datos, int pagina, int total, int totalPaginas) Paginar<T>(
             IQueryable<T> consulta, int pagina)
         {
@@ -956,12 +2481,16 @@ namespace WebOmnicell.Controllers
             (List<T> datos, int pagina, int total, int totalPaginas) pag,
             string? accionEditar = null,
             string? textoNuevo = null,
+            string? accionEliminar = null,
+            string? accionDetalle = null,
             List<int>? ids = null,
             List<bool>? alertas = null,
             int columnaAlerta = -1,
             string? filtroTexto = null,
             bool filtroActivo = false,
-            int filtroTotal = 0)
+            int filtroTotal = 0,
+            List<TarjetaItem>? tarjetas = null,
+            string[]? anchos = null)
         {
             return View("Lista", new TablaViewModel
             {
@@ -969,18 +2498,22 @@ namespace WebOmnicell.Controllers
                 Accion = accion,
                 Parametro = parametro,
                 Columnas = columnas,
+                Anchos = anchos ?? Array.Empty<string>(),
                 Filas = filas,
                 Pagina = pag.pagina,
                 Total = pag.total,
                 TotalPaginas = pag.totalPaginas,
                 AccionEditar = accionEditar,
                 TextoNuevo = textoNuevo,
+                AccionEliminar = accionEliminar,
+                AccionDetalle = accionDetalle,
                 Ids = ids ?? new List<int>(),
                 Alertas = alertas ?? new List<bool>(),
                 ColumnaAlerta = columnaAlerta,
                 FiltroTexto = filtroTexto,
                 FiltroActivo = filtroActivo,
-                FiltroTotal = filtroTotal
+                FiltroTotal = filtroTotal,
+                Tarjetas = tarjetas ?? new List<TarjetaItem>()
             });
         }
     }

@@ -1,0 +1,110 @@
+@model WebOmnicell.Models.MarcaFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar marca" : "Nueva marca";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool edicion = Model.Id.HasValue;
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Marcas">Marcas</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@(edicion ? "Editar" : "Nueva")</span>
+                </nav>
+
+                <h1>@(edicion ? "Editar marca" : "Nueva marca")</h1>
+
+                <p>El nombre de la marca no se repite entre las marcas activas.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Marcas">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarMarca">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="Nombre">Marca</label>
+
+                        <input asp-for="Nombre" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="Nombre" class="validation-message"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        @(edicion ? "Guardar cambios" : "Registrar marca")
+                    </button>
+
+                    <a class="clear-filters" asp-action="Marcas">Cancelar</a>
+
+                </div>
+
+            </form>
+
+
+            @if (edicion)
+            {
+                <form class="cliente-delete"
+                      method="post"
+                      asp-action="EliminarMarca"
+                      asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Dar de baja a esta marca?');">
+
+                    <button type="submit" class="btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Dar de baja
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

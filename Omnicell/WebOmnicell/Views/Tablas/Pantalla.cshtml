@@ -1,0 +1,204 @@
+@model WebOmnicell.Models.PantallaFormViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar pantalla" : "Nueva pantalla";
+    ViewData["BodyClass"] = "app-shell";
+
+    bool edicion = Model.Id.HasValue;
+    string stock = Model.StockTotal.ToString("N0");
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Pantallas">Pantallas</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>@(edicion ? "Editar" : "Nueva")</span>
+                </nav>
+
+                <h1>@(edicion ? "Editar pantalla" : "Nueva pantalla")</h1>
+
+                <p>Marca y modelo son los que usan los filtros del catálogo.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Pantallas">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarPantalla">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="Sku">SKU</label>
+
+                        <input asp-for="Sku" maxlength="30" autocomplete="off" />
+
+                        <span asp-validation-for="Sku" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Descripcion">Descripción</label>
+
+                        <input asp-for="Descripcion" maxlength="80" autocomplete="off" />
+
+                        <span asp-validation-for="Descripcion" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Calidad">Calidad</label>
+
+                        <input asp-for="Calidad" list="calidades" maxlength="20" autocomplete="off" />
+
+                        <datalist id="calidades">
+                            @foreach (string valor in Model.Calidades)
+                            {
+                                <option value="@valor"></option>
+                            }
+                        </datalist>
+
+                        <span asp-validation-for="Calidad" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Tecnologia">Tecnología</label>
+
+                        <input asp-for="Tecnologia" list="tecnologias" maxlength="20" autocomplete="off" />
+
+                        <datalist id="tecnologias">
+                            @foreach (string valor in Model.Tecnologias)
+                            {
+                                <option value="@valor"></option>
+                            }
+                        </datalist>
+
+                        <span asp-validation-for="Tecnologia" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="PrecioVenta">Precio de venta (Bs)</label>
+
+                        <input asp-for="PrecioVenta"
+                               type="number"
+                               min="0"
+                               max="9999999.99"
+                               step="0.01"
+                               autocomplete="off"
+                               placeholder="1500.00" />
+
+                        <span asp-validation-for="PrecioVenta" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Marca">Marca</label>
+
+                        <input asp-for="Marca" list="marcas" maxlength="30" autocomplete="off" />
+
+                        <datalist id="marcas">
+                            @foreach (string valor in Model.Marcas)
+                            {
+                                <option value="@valor"></option>
+                            }
+                        </datalist>
+
+                        <span asp-validation-for="Marca" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Modelo">Modelo</label>
+
+                        <input asp-for="Modelo" list="modelos" maxlength="40" autocomplete="off" />
+
+                        <datalist id="modelos">
+                            @foreach (string valor in Model.Modelos)
+                            {
+                                <option value="@valor"></option>
+                            }
+                        </datalist>
+
+                        <span asp-validation-for="Modelo" class="validation-message"></span>
+                    </div>
+
+                    @if (edicion)
+                    {
+                        <div class="form-field">
+                            <label>Stock total</label>
+
+                            <input value="@stock" disabled />
+
+                            <span class="detail-note">Lo mueven las compras y las ventas.</span>
+                        </div>
+                    }
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        @(edicion ? "Guardar cambios" : "Registrar pantalla")
+                    </button>
+
+                    <a class="clear-filters" asp-action="Pantallas">Cancelar</a>
+
+                </div>
+
+            </form>
+
+
+            @if (edicion)
+            {
+                <form class="cliente-delete"
+                      method="post"
+                      asp-action="EliminarPantalla"
+                      asp-route-id="@Model.Id"
+                      onsubmit="return confirm('¿Dar de baja a esta pantalla?');">
+
+                    <button type="submit" class="btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Dar de baja
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

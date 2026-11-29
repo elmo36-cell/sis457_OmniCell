@@ -154,13 +154,18 @@ namespace WebOmnicell.Controllers
             int totalPaginas = Math.Max(1, (int)Math.Ceiling(total / (double)TamanoPagina));
             int paginaActual = Math.Clamp(pagina, 1, totalPaginas);
 
+            // Primero lo que tiene stock (0) y al final lo agotado (1), sea cual sea
+            // el orden elegido: el cliente no tiene que hojear para encontrar algo.
+            System.Linq.Expressions.Expression<Func<Pantalla, int>> porStock = x =>
+                _context.Inventario.Any(i => i.idPantalla == x.id && i.estado == 1 && i.stockActual > 0) ? 0 : 1;
+
             // Orden del listado: por nombre (lo de siempre) o por precio, con el
             // desempate por descripción para que el paginado sea estable.
             var ordenada = orden switch
             {
-                "precio-asc" => consulta.OrderBy(x => x.precioVenta).ThenBy(x => x.descripcion),
-                "precio-desc" => consulta.OrderByDescending(x => x.precioVenta).ThenBy(x => x.descripcion),
-                _ => consulta.OrderBy(x => x.descripcion)
+                "precio-asc" => consulta.OrderBy(porStock).ThenBy(x => x.precioVenta).ThenBy(x => x.descripcion),
+                "precio-desc" => consulta.OrderBy(porStock).ThenByDescending(x => x.precioVenta).ThenBy(x => x.descripcion),
+                _ => consulta.OrderBy(porStock).ThenBy(x => x.descripcion)
             };
 
             var pantallas = ordenada

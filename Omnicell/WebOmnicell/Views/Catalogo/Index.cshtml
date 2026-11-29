@@ -27,6 +27,16 @@
     string? ordenParam = ordenActual.Length > 0 ? ordenActual : null;
     string? disponibleParam = soloDisponibles ? "true" : null;
 
+    // Filtros que el buscador de la página lleva ocultos para no perderlos.
+    var filtrosOcultos = new (string Nombre, string? Valor)[]
+    {
+        ("calidad", calidadActual),
+        ("marca", marcaActual?.ToString()),
+        ("modelo", modeloActual?.ToString()),
+        ("orden", ordenActual),
+        ("soloDisponibles", disponibleParam)
+    };
+
     int total = ViewBag.Total as int? ?? Model.Count;
     int conStock = ViewBag.ConStock as int? ?? 0;
 
@@ -196,6 +206,45 @@
 
     <!-- LISTA DE PRODUCTOS -->
     <section class="catalog-main">
+
+        <!-- BUSCADOR DEL CATÁLOGO: conserva el filtro, el orden y la calidad elegidos -->
+        <form class="catalog-search" method="get" asp-controller="Catalogo" asp-action="Index">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   name="parametro"
+                   value="@parametro"
+                   placeholder="Buscar por modelo, SKU o calidad..."
+                   aria-label="Buscar en el catálogo" />
+
+            @foreach (var oculto in filtrosOcultos)
+            {
+                if (!string.IsNullOrEmpty(oculto.Valor))
+                {
+                    <input type="hidden" name="@oculto.Nombre" value="@oculto.Valor" />
+                }
+            }
+
+            <button type="submit">Buscar</button>
+
+            @if (parametro.Length > 0)
+            {
+                <a class="catalog-search-clear"
+                   asp-controller="Catalogo"
+                   asp-action="Index"
+                   asp-route-calidad="@calidadActual"
+                   asp-route-marca="@marcaActual"
+                   asp-route-modelo="@modeloActual"
+                   asp-route-orden="@ordenParam"
+                   asp-route-soloDisponibles="@disponibleParam"
+                   title="Quitar la búsqueda"
+                   aria-label="Quitar la búsqueda">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            }
+
+        </form>
 
         <div class="catalog-toolbar">
 

@@ -156,7 +156,7 @@
         </div>
 
 
-        <!-- Total: el pedido todavía se confirma con un vendedor -->
+        <!-- Total y paso al pago -->
         @if (Model.Lineas.Count > 0)
         {
             <div class="carrito-total">
@@ -166,10 +166,17 @@
                     <strong>Bs @Model.Total.ToString("N2")</strong>
                 </div>
 
-                <p class="detail-note">
-                    El carrito se guarda mientras navegás. La confirmación del pedido
-                    se hace con un vendedor.
-                </p>
+                <div class="carrito-total-acciones">
+                    <p class="detail-note">
+                        El carrito se guarda mientras navegas. Al confirmar eliges la sucursal
+                        de retiro y la forma de pago.
+                    </p>
+
+                    <a class="btn-primary btn-confirmar" asp-action="Pagar">
+                        Continuar con la compra
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
 
             </div>
         }
