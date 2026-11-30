@@ -164,6 +164,87 @@
     });
 })();
 
+// Buscador de desplegables: el campo con data-filtra escribe el nombre y el
+// <select> indicado se queda solo con las opciones que coinciden, sin
+// distinguir mayúsculas ni tildes. Se usa en los formularios de venta y compra
+// para encontrar al cliente, al proveedor o al producto sin recorrer la lista.
+(function () {
+
+    const campos = document.querySelectorAll('input[data-filtra]');
+
+    if (campos.length === 0) {
+        return;
+    }
+
+    function normalizar(texto) {
+        return String(texto || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[^a-z0-9 ]/g, '')
+            .trim();
+    }
+
+    campos.forEach(function (campo) {
+
+        const destino = document.querySelector(campo.dataset.filtra);
+
+        if (!destino) {
+            return;
+        }
+
+        // La lista que mandó el servidor se guarda intacta para poder filtrarla
+        // y volver a mostrarla al borrar la búsqueda.
+        const todas = Array.prototype.map.call(destino.options, function (opcion) {
+            return opcion.cloneNode(true);
+        });
+
+        const vacia = todas.filter(function (opcion) { return opcion.value === ''; })[0] || null;
+        const reales = todas.filter(function (opcion) { return opcion.value !== ''; });
+
+        function filtrar() {
+            const termino = normalizar(campo.value);
+            const elegido = destino.value;
+
+            destino.innerHTML = '';
+
+            if (vacia) {
+                destino.appendChild(vacia.cloneNode(true));
+            }
+
+            let visibles = 0;
+
+            reales.forEach(function (opcion) {
+                const texto = normalizar(opcion.textContent + ' ' + (opcion.dataset.texto || ''));
+
+                if (termino.length === 0 || texto.indexOf(termino) >= 0 || opcion.value === elegido) {
+                    destino.appendChild(opcion.cloneNode(true));
+                    visibles += 1;
+                }
+            });
+
+            if (visibles === 0) {
+                const ninguna = document.createElement('option');
+                ninguna.textContent = '— Sin coincidencias —';
+                ninguna.disabled = true;
+                destino.appendChild(ninguna);
+            }
+
+            // Lo ya elegido se conserva aunque el nuevo filtro no lo muestre.
+            destino.value = elegido;
+        }
+
+        campo.addEventListener('input', filtrar);
+        campo.addEventListener('search', filtrar);
+
+        // Enter en el buscador no debe enviar el formulario del documento.
+        campo.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter') {
+                evento.preventDefault();
+            }
+        });
+    });
+})();
+
 // Ficha de una venta o una compra: el ojo del listado la abre en una ventana
 // sobre la página, sin recargar. Sin JavaScript el mismo enlace navega a la
 // página completa del detalle, así el comportamiento nunca se pierde.

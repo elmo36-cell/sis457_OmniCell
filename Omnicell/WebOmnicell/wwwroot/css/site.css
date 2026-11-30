@@ -355,6 +355,18 @@ input {
 .filters-card.compacta .filter-item {
     padding: 7px 9px;
     font-size: 12px;
+    /* La miniatura va pegada al nombre, no en extremos opuestos. */
+    justify-content: flex-start;
+}
+
+/* Miniatura de la calidad en el panel de filtros. */
+.filter-thumb {
+    width: 26px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
 }
 
 /* Marca y modelo traen muchas opciones: cada lista scrollea por su lado. */
@@ -2935,24 +2947,10 @@ html[data-densidad="compacta"] .row-action.icono {
         font-weight: 600;
     }
 
-    .carrito-cantidad button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        border: 1px solid var(--border);
-        border-radius: 7px;
-        background: var(--white);
-        color: var(--muted);
-        font-size: 12px;
-        cursor: pointer;
+    /* Mientras la nueva cantidad se guarda, el campo se atenúa un instante. */
+    .carrito-cantidad.guardando input {
+        opacity: 0.6;
     }
-
-        .carrito-cantidad button:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
 
 .row-actions form {
     margin: 0;
@@ -3396,4 +3394,35 @@ body.detalle-abierto {
         .factura-correo input {
             width: 100%;
         }
+}
+
+/* Carrito de los formularios de nueva venta y nueva compra. */
+
+.form-subtitle {
+    margin-top: 22px;
+    font-weight: 700;
+    color: var(--dark-secondary);
+}
+
+.data-table tbody td input.linea-costo {
+    width: 100%;
+    max-width: 130px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.data-table tbody td input.linea-cantidad {
+    width: 90px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 13px;
 }

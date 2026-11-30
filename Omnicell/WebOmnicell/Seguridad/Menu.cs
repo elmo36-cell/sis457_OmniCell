@@ -1,6 +1,6 @@
 namespace WebOmnicell.Seguridad
 {
-    /// <summary>Una opción del menú superior (un listado del controlador Tablas).</summary>
+    // Una opción del menú superior (un listado del controlador Tablas).
     public class MenuOpcion
     {
         public string Accion { get; set; } = string.Empty;
@@ -9,7 +9,7 @@ namespace WebOmnicell.Seguridad
         public bool Activo { get; set; }
     }
 
-    /// <summary>Un grupo de módulos del menú superior.</summary>
+    // Un grupo de módulos del menú superior.
     public class MenuGrupo
     {
         public string Clave { get; set; } = string.Empty;
@@ -20,10 +20,7 @@ namespace WebOmnicell.Seguridad
         public bool Activo { get; set; }
     }
 
-    /// <summary>
-    /// Arma el menú superior con los mismos módulos del panel y los mismos permisos:
-    /// el Administrador ve todo y el Vendedor solo ventas y clientes.
-    /// </summary>
+    // Arma el menú superior con los módulos y permisos del panel.
     public static class Menu
     {
         // Acciones que corresponden a una opción del menú: al abrir el formulario de
@@ -52,7 +49,11 @@ namespace WebOmnicell.Seguridad
             { "GuardarModelo", "Modelos" },
             { "EliminarModelo", "Modelos" },
             { "DetalleVenta", "Ventas" },
+            { "Venta", "Ventas" },
+            { "GuardarVenta", "Ventas" },
             { "DetalleCompra", "Compras" },
+            { "Compra", "Compras" },
+            { "GuardarCompra", "Compras" },
             { "InventarioMinimo", "Inventario" }
         };
 

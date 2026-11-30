@@ -93,6 +93,14 @@
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
+    <EntitySetMapping Name="Calidad">
+      <EntityTypeMapping TypeName="LabOmnicellModel.Calidad">
+        <MappingFragment StoreEntitySet="Calidad">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="nombre" ColumnName="nombre" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
     <EntitySetMapping Name="Marca">
       <EntityTypeMapping TypeName="LabOmnicellModel.Marca">
         <MappingFragment StoreEntitySet="Marca">
@@ -122,8 +130,7 @@
           <ScalarProperty Name="id" ColumnName="id" />
           <ScalarProperty Name="sku" ColumnName="sku" />
           <ScalarProperty Name="descripcion" ColumnName="descripcion" />
-          <ScalarProperty Name="calidad" ColumnName="calidad" />
-          <ScalarProperty Name="tecnologia" ColumnName="tecnologia" />
+          <ScalarProperty Name="idCalidad" ColumnName="idCalidad" />
           <ScalarProperty Name="precioVenta" ColumnName="precioVenta" />
           <ScalarProperty Name="stockTotal" ColumnName="stockTotal" />
           <ScalarProperty Name="usuarioRegistro" ColumnName="usuarioRegistro" />
@@ -268,7 +275,6 @@
           <ScalarProperty Name="sku" ColumnName="sku" />
           <ScalarProperty Name="descripcion" ColumnName="descripcion" />
           <ScalarProperty Name="calidad" ColumnName="calidad" />
-          <ScalarProperty Name="tecnologia" ColumnName="tecnologia" />
           <ScalarProperty Name="precioVenta" ColumnName="precioVenta" />
           <ScalarProperty Name="stockTotal" ColumnName="stockTotal" />
         </ComplexTypeMapping>
@@ -281,7 +287,6 @@
           <ScalarProperty Name="sku" ColumnName="sku" />
           <ScalarProperty Name="descripcion" ColumnName="descripcion" />
           <ScalarProperty Name="calidad" ColumnName="calidad" />
-          <ScalarProperty Name="tecnologia" ColumnName="tecnologia" />
           <ScalarProperty Name="precioVenta" ColumnName="precioVenta" />
           <ScalarProperty Name="stockActual" ColumnName="stockActual" />
         </ComplexTypeMapping>

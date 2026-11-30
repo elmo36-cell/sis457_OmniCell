@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f251963b0d5a838e208e0e19bb32db5d4f5af466")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7b3bfb66b71592f63cab4c67fa11af1142ea17c")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

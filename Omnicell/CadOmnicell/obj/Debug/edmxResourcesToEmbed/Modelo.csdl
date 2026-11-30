@@ -100,6 +100,14 @@
     <NavigationProperty Name="Pantalla" Relationship="Self.fk_Inventario_Pantalla" FromRole="Inventario" ToRole="Pantalla" />
     <NavigationProperty Name="Sucursal" Relationship="Self.fk_Inventario_Sucursal" FromRole="Inventario" ToRole="Sucursal" />
   </EntityType>
+  <EntityType Name="Calidad">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="nombre" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+    <NavigationProperty Name="Pantalla" Relationship="Self.fk_Pantalla_Calidad" FromRole="Calidad" ToRole="Pantalla" />
+  </EntityType>
   <EntityType Name="Marca">
     <Key>
       <PropertyRef Name="id" />
@@ -131,8 +139,7 @@
     <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
     <Property Name="sku" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
     <Property Name="descripcion" Type="String" MaxLength="150" FixedLength="false" Unicode="false" Nullable="false" />
-    <Property Name="calidad" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
-    <Property Name="tecnologia" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+    <Property Name="idCalidad" Type="Int32" Nullable="false" />
     <Property Name="precioVenta" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="stockTotal" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="usuarioRegistro" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
@@ -142,6 +149,7 @@
     <NavigationProperty Name="CompraDetalle" Relationship="Self.fk_CompraDetalle_Pantalla" FromRole="Pantalla" ToRole="CompraDetalle" />
     <NavigationProperty Name="Inventario" Relationship="Self.fk_Inventario_Pantalla" FromRole="Pantalla" ToRole="Inventario" />
     <NavigationProperty Name="VentaDetalle" Relationship="Self.fk_VentaDetalle_Pantalla" FromRole="Pantalla" ToRole="VentaDetalle" />
+    <NavigationProperty Name="CalidadCatalogo" Relationship="Self.fk_Pantalla_Calidad" FromRole="Pantalla" ToRole="Calidad" />
   </EntityType>
   <EntityType Name="Proveedor">
     <Key>
@@ -440,7 +448,20 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="fk_Pantalla_Calidad">
+    <End Role="Calidad" Type="Self.Calidad" Multiplicity="1" />
+    <End Role="Pantalla" Type="Self.Pantalla" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Calidad">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="Pantalla">
+        <PropertyRef Name="idCalidad" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <EntityContainer Name="LabOmnicellEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="Calidad" EntityType="Self.Calidad" />
     <EntitySet Name="Cliente" EntityType="Self.Cliente" />
     <EntitySet Name="Compatibilidad" EntityType="Self.Compatibilidad" />
     <EntitySet Name="Compra" EntityType="Self.Compra" />
@@ -456,6 +477,10 @@
     <EntitySet Name="Usuario" EntityType="Self.Usuario" />
     <EntitySet Name="Venta" EntityType="Self.Venta" />
     <EntitySet Name="VentaDetalle" EntityType="Self.VentaDetalle" />
+    <AssociationSet Name="fk_Pantalla_Calidad" Association="Self.fk_Pantalla_Calidad">
+      <End Role="Calidad" EntitySet="Calidad" />
+      <End Role="Pantalla" EntitySet="Pantalla" />
+    </AssociationSet>
     <AssociationSet Name="fk_Venta_Cliente" Association="Self.fk_Venta_Cliente">
       <End Role="Cliente" EntitySet="Cliente" />
       <End Role="Venta" EntitySet="Venta" />
@@ -586,7 +611,6 @@
     <Property Type="String" Name="sku" Nullable="false" MaxLength="30" />
     <Property Type="String" Name="descripcion" Nullable="false" MaxLength="150" />
     <Property Type="String" Name="calidad" Nullable="false" MaxLength="30" />
-    <Property Type="String" Name="tecnologia" Nullable="false" MaxLength="30" />
     <Property Type="Decimal" Name="precioVenta" Nullable="false" Precision="10" Scale="2" />
     <Property Type="Decimal" Name="stockTotal" Nullable="false" Precision="10" Scale="2" />
   </ComplexType>
@@ -595,7 +619,6 @@
     <Property Type="String" Name="sku" Nullable="false" MaxLength="30" />
     <Property Type="String" Name="descripcion" Nullable="false" MaxLength="150" />
     <Property Type="String" Name="calidad" Nullable="false" MaxLength="30" />
-    <Property Type="String" Name="tecnologia" Nullable="false" MaxLength="30" />
     <Property Type="Decimal" Name="precioVenta" Nullable="false" Precision="10" Scale="2" />
     <Property Type="Decimal" Name="stockActual" Nullable="false" Precision="10" Scale="2" />
   </ComplexType>

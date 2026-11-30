@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Empleado del script ddl_dml_labomnicell.sql.
-    /// </summary>
+    // Tabla Empleado del script ddl_dml_labomnicell.sql.
     [Table("Empleado")]
     public class Empleado
     {

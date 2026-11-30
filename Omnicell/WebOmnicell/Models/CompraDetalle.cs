@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla CompraDetalle del script ddl_dml_labomnicell.sql: las líneas de cada compra.
-    /// </summary>
+    // Tabla CompraDetalle del script ddl_dml_labomnicell.sql: las líneas de cada compra.
     [Table("CompraDetalle")]
     public class CompraDetalle
     {

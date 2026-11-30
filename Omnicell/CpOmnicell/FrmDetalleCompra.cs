@@ -67,8 +67,7 @@ namespace CpOmnicell
                     marca,
                     modelo,
                     pantalla.descripcion,
-                    pantalla.calidad,
-                    pantalla.tecnologia,
+                    pantalla.CalidadCatalogo?.nombre,
                     detalle.cantidad,
                     detalle.costoUnitario.ToString(Formatos.Monto),
                     detalle.subtotal.ToString(Formatos.Monto)

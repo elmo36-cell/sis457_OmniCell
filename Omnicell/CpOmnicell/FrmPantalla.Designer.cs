@@ -39,13 +39,11 @@
             this.nudStockTotal = new System.Windows.Forms.NumericUpDown();
             this.txtSku = new System.Windows.Forms.TextBox();
             this.txtDescripcion = new System.Windows.Forms.TextBox();
-            this.txtCalidad = new System.Windows.Forms.TextBox();
-            this.txtTecnologia = new System.Windows.Forms.TextBox();
+            this.cbxCalidad = new System.Windows.Forms.ComboBox();
             this.lblStockTotal = new System.Windows.Forms.Label();
             this.btnGuardar = new CpOmnicell.BotonOmnicell();
             this.btnCancelar = new CpOmnicell.BotonOmnicell();
             this.lblPrecioVenta = new System.Windows.Forms.Label();
-            this.lblTecnologia = new System.Windows.Forms.Label();
             this.lblCalidad = new System.Windows.Forms.Label();
             this.lblDescripcion = new System.Windows.Forms.Label();
             this.lblSku = new System.Windows.Forms.Label();
@@ -65,13 +63,11 @@
             this.gbxDatosCliente.Controls.Add(this.nudStockTotal);
             this.gbxDatosCliente.Controls.Add(this.txtSku);
             this.gbxDatosCliente.Controls.Add(this.txtDescripcion);
-            this.gbxDatosCliente.Controls.Add(this.txtCalidad);
-            this.gbxDatosCliente.Controls.Add(this.txtTecnologia);
+            this.gbxDatosCliente.Controls.Add(this.cbxCalidad);
             this.gbxDatosCliente.Controls.Add(this.lblStockTotal);
             this.gbxDatosCliente.Controls.Add(this.btnGuardar);
             this.gbxDatosCliente.Controls.Add(this.btnCancelar);
             this.gbxDatosCliente.Controls.Add(this.lblPrecioVenta);
-            this.gbxDatosCliente.Controls.Add(this.lblTecnologia);
             this.gbxDatosCliente.Controls.Add(this.lblCalidad);
             this.gbxDatosCliente.Controls.Add(this.lblDescripcion);
             this.gbxDatosCliente.Controls.Add(this.lblSku);
@@ -156,23 +152,15 @@
             this.txtDescripcion.Size = new System.Drawing.Size(200, 24);
             this.txtDescripcion.TabIndex = 17;
             // 
-            // txtCalidad
+            // cbxCalidad
             // 
-            this.txtCalidad.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtCalidad.Location = new System.Drawing.Point(162, 74);
-            this.txtCalidad.MaxLength = 30;
-            this.txtCalidad.Name = "txtCalidad";
-            this.txtCalidad.Size = new System.Drawing.Size(190, 24);
-            this.txtCalidad.TabIndex = 16;
-            // 
-            // txtTecnologia
-            // 
-            this.txtTecnologia.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtTecnologia.Location = new System.Drawing.Point(526, 74);
-            this.txtTecnologia.MaxLength = 30;
-            this.txtTecnologia.Name = "txtTecnologia";
-            this.txtTecnologia.Size = new System.Drawing.Size(200, 24);
-            this.txtTecnologia.TabIndex = 14;
+            this.cbxCalidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxCalidad.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.cbxCalidad.FormattingEnabled = true;
+            this.cbxCalidad.Location = new System.Drawing.Point(162, 74);
+            this.cbxCalidad.Name = "cbxCalidad";
+            this.cbxCalidad.Size = new System.Drawing.Size(190, 24);
+            this.cbxCalidad.TabIndex = 16;
             // 
             // lblStockTotal
             // 
@@ -226,16 +214,6 @@
             this.lblPrecioVenta.TabIndex = 8;
             this.lblPrecioVenta.Text = "Precio de Venta:";
             // 
-            // lblTecnologia
-            // 
-            this.lblTecnologia.AutoSize = true;
-            this.lblTecnologia.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
-            this.lblTecnologia.Location = new System.Drawing.Point(386, 77);
-            this.lblTecnologia.Name = "lblTecnologia";
-            this.lblTecnologia.Size = new System.Drawing.Size(75, 15);
-            this.lblTecnologia.TabIndex = 7;
-            this.lblTecnologia.Text = "Tecnología:";
-            // 
             // lblCalidad
             // 
             this.lblCalidad.AutoSize = true;
@@ -274,7 +252,7 @@
             this.cabeceraOmnicell.Location = new System.Drawing.Point(0, 0);
             this.cabeceraOmnicell.Name = "cabeceraOmnicell";
             this.cabeceraOmnicell.Size = new System.Drawing.Size(760, 76);
-            this.cabeceraOmnicell.Subtitulo = "Modelo, marca, tecnología y stock";
+            this.cabeceraOmnicell.Subtitulo = "Modelo, marca y stock";
             this.cabeceraOmnicell.TabIndex = 0;
             this.cabeceraOmnicell.Titulo = "Pantalla";
             // FrmPantalla
@@ -308,13 +286,11 @@
         private CpOmnicell.GroupBoxOmnicell gbxDatosCliente;
         private System.Windows.Forms.TextBox txtSku;
         private System.Windows.Forms.TextBox txtDescripcion;
-        private System.Windows.Forms.TextBox txtCalidad;
-        private System.Windows.Forms.TextBox txtTecnologia;
+        private System.Windows.Forms.ComboBox cbxCalidad;
         private System.Windows.Forms.Label lblStockTotal;
         private CpOmnicell.BotonOmnicell btnGuardar;
         private CpOmnicell.BotonOmnicell btnCancelar;
         private System.Windows.Forms.Label lblPrecioVenta;
-        private System.Windows.Forms.Label lblTecnologia;
         private System.Windows.Forms.Label lblCalidad;
         private System.Windows.Forms.Label lblDescripcion;
         private System.Windows.Forms.Label lblSku;

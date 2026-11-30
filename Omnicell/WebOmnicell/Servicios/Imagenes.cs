@@ -3,11 +3,7 @@ using Microsoft.Extensions.FileProviders;
 
 namespace WebOmnicell.Servicios
 {
-    /// <summary>
-    /// Busca la foto de una pantalla en wwwroot: primero la del SKU
-    /// (images/pantallas) y, si no hay, la de su calidad (images/categorias).
-    /// Si tampoco existe, la vista muestra el ícono de siempre.
-    /// </summary>
+    // Busca la foto de una pantalla en wwwroot: primero por SKU y luego por calidad.
     public static class Imagenes
     {
         private const string CarpetaPantallas = "images/pantallas";
@@ -20,7 +16,13 @@ namespace WebOmnicell.Servicios
         public static string? RutaPantalla(IWebHostEnvironment entorno, string sku, string categoria)
         {
             return Buscar(entorno, CarpetaPantallas, sku)
-                ?? Buscar(entorno, CarpetaCategorias, categoria);
+                ?? RutaCalidad(entorno, categoria);
+        }
+
+        // Foto de la calidad (ej. /images/categorias/amoled.jpg), o null si no existe.
+        public static string? RutaCalidad(IWebHostEnvironment entorno, string categoria)
+        {
+            return Buscar(entorno, CarpetaCategorias, categoria);
         }
 
         // Busca un archivo llamado como 'nombre' dentro de 'carpeta'.

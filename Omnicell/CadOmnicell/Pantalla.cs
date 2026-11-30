@@ -39,9 +39,7 @@ public partial class Pantalla
 
     public string descripcion { get; set; }
 
-    public string calidad { get; set; }
-
-    public string tecnologia { get; set; }
+    public int idCalidad { get; set; }
 
     public decimal precioVenta { get; set; }
 
@@ -70,6 +68,8 @@ public partial class Pantalla
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
 
     public virtual ICollection<VentaDetalle> VentaDetalle { get; set; }
+
+    public virtual Calidad CalidadCatalogo { get; set; }
 
 }
 

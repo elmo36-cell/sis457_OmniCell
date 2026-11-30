@@ -131,11 +131,6 @@ D:\SIS457\Omnicell mas aveance\sis457_OmniCell\Omnicell\CpOmnicell\obj\Debug\CpO
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\CpOmnicell.exe.config
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\CpOmnicell.exe
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\CpOmnicell.pdb
-D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\C1.Win.4.5.2.dll
-D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Command.4.5.2.dll
-D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Input.4.5.2.dll
-D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Ribbon.4.5.2.dll
-D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\C1.Win.Ribbon.4.5.2.dll
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\CadOmnicell.dll
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\ClnOmnicell.dll
 D:\SIS457\sis457_Omnicell\Omnicell\CpOmnicell\bin\Debug\EntityFramework.dll

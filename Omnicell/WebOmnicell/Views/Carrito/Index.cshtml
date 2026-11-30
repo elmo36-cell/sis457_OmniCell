@@ -27,7 +27,7 @@
 
                 <h1>Carrito</h1>
 
-                <p>@Model.Unidades unidad(es) en @Model.Lineas.Count producto(s)</p>
+                <p id="carrito-resumen">@Model.Unidades unidad(es) en @Model.Lineas.Count producto(s)</p>
 
             </div>
 
@@ -109,6 +109,8 @@
 
                                 <td>Bs @linea.Pantalla.precioVenta.ToString("N2")</td>
 
+                                <!-- La cantidad se guarda sola al cambiarla; el formulario
+                                     queda como respaldo para cuando no hay JavaScript. -->
                                 <td>
                                     <form method="post" asp-action="Cambiar" class="carrito-cantidad">
 
@@ -122,15 +124,11 @@
                                                step="1"
                                                aria-label="Cantidad de @linea.Pantalla.sku" />
 
-                                        <button type="submit" title="Actualizar cantidad">
-                                            <i class="bi bi-arrow-repeat"></i>
-                                        </button>
-
                                     </form>
                                 </td>
 
                                 <td>
-                                    <strong>Bs @linea.Subtotal.ToString("N2")</strong>
+                                    <strong class="linea-subtotal">Bs @linea.Subtotal.ToString("N2")</strong>
                                 </td>
 
                                 <td class="row-actions">
@@ -163,7 +161,7 @@
 
                 <div class="carrito-total-texto">
                     <span>Total</span>
-                    <strong>Bs @Model.Total.ToString("N2")</strong>
+                    <strong id="carrito-total">Bs @Model.Total.ToString("N2")</strong>
                 </div>
 
                 <div class="carrito-total-acciones">
@@ -184,3 +182,175 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <script>
+        // La cantidad se guarda sola al cambiarla. El servidor devuelve los totales
+        // ya calculados y la tabla se repinta sin recargar. Sin JavaScript el
+        // formulario sigue enviándose (Enter en el campo o el envío del navegador).
+        (function () {
+            const formularios = document.querySelectorAll('form.carrito-cantidad');
+
+            if (formularios.length === 0) {
+                return;
+            }
+
+            const numero = new Intl.NumberFormat('es-BO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            function pintar(selector, texto) {
+                document.querySelectorAll(selector).forEach(function (nodo) {
+                    nodo.textContent = texto;
+                });
+            }
+
+            // Los guardados se encadenan: las cantidades se envían en orden y la
+            // última manda, así dos cambios rápidos no dejan el total desfasado.
+            let cola = Promise.resolve();
+            let terminado = false;
+
+            formularios.forEach(function (formulario) {
+
+                const campo = formulario.querySelector('input[name="cantidad"]');
+                const fila = formulario.closest('tr');
+
+                if (!campo || !fila) {
+                    return;
+                }
+
+                const tope = Number(campo.max) || 99;
+                let version = 0;
+                let guardada = campo.value;
+
+                // Cantidad que se puede enviar: entera, entre 0 (quitar) y el tope.
+                // Con el campo vacío o ilegible devuelve null y no se envía nada.
+                function leer() {
+                    const texto = String(campo.value).trim();
+
+                    if (texto === '') {
+                        return null;
+                    }
+
+                    const valor = Math.trunc(Number(texto));
+
+                    if (!isFinite(valor)) {
+                        return null;
+                    }
+
+                    return Math.min(Math.max(valor, 0), tope);
+                }
+
+                async function guardar(turno, datos) {
+                    if (terminado) {
+                        return;
+                    }
+
+                    formulario.classList.add('guardando');
+
+                    try {
+                        const respuesta = await fetch(formulario.action, {
+                            method: 'POST',
+                            body: datos,
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+
+                        // La sesión caducó: el servidor mandó al inicio de sesión.
+                        if (respuesta.redirected) {
+                            terminado = true;
+                            window.location.href = respuesta.url;
+                            return;
+                        }
+
+                        // Otro error se resuelve recargando: la página vuelve a
+                        // mostrar lo que quedó guardado de verdad.
+                        if (!respuesta.ok) {
+                            terminado = true;
+                            window.location.reload();
+                            return;
+                        }
+
+                        const totales = await respuesta.json();
+
+                        // Ya hay una cantidad más nueva en camino: esa manda.
+                        if (turno !== version) {
+                            return;
+                        }
+
+                        if (totales.cantidad < 1) {
+                            fila.remove();
+
+                            // Era el último producto: se recarga para ver el carrito vacío.
+                            if (!document.querySelector('form.carrito-cantidad')) {
+                                terminado = true;
+                                window.location.reload();
+                                return;
+                            }
+
+                            guardada = '0';
+                        } else {
+                            // El servidor pudo ajustar la cantidad al tope.
+                            campo.value = String(totales.cantidad);
+                            guardada = String(totales.cantidad);
+
+                            const subtotal = fila.querySelector('.linea-subtotal');
+
+                            if (subtotal) {
+                                subtotal.textContent = 'Bs ' + numero.format(totales.subtotal);
+                            }
+                        }
+
+                        pintar('#carrito-total', 'Bs ' + numero.format(totales.total));
+                        pintar('#carrito-resumen',
+                            totales.unidades + ' unidad(es) en ' + totales.productos + ' producto(s)');
+                        pintar('.cart-count', totales.unidades);
+                    }
+                    catch {
+                        // Sin AJAX se sigue por el envío normal del formulario.
+                        terminado = true;
+                        formulario.submit();
+                    }
+                    finally {
+                        formulario.classList.remove('guardando');
+                    }
+                }
+
+                function alCambiar() {
+                    const cantidad = leer();
+
+                    // Campo vacío o ilegible: se restaura lo último guardado.
+                    if (cantidad === null) {
+                        campo.value = guardada;
+                        return;
+                    }
+
+                    if (cantidad === Number(guardada)) {
+                        campo.value = guardada;
+                        return;
+                    }
+
+                    campo.value = String(cantidad);
+                    guardada = String(cantidad);
+
+                    const turno = ++version;
+                    const datos = new FormData(formulario);
+
+                    cola = cola.then(function () {
+                        return guardar(turno, datos);
+                    });
+                }
+
+                campo.addEventListener('change', alCambiar);
+
+                // Enter guarda la cantidad, no envía el formulario completo.
+                campo.addEventListener('keydown', function (evento) {
+                    if (evento.key === 'Enter') {
+                        evento.preventDefault();
+                        campo.blur();
+                    }
+                });
+            });
+        })();
+    </script>
+}

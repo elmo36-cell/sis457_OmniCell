@@ -9,11 +9,7 @@ using WebOmnicell.Servicios;
 
 namespace WebOmnicell.Controllers
 {
-    /// <summary>
-    /// Módulos de administración de las demás tablas. Replica los permisos del
-    /// escritorio: el Administrador ve todo y el Vendedor solo Ventas (de su
-    /// sucursal) y Clientes. Cada listado trae 13 filas por página.
-    /// </summary>
+    // Módulos de administración de las demás tablas.
     public class TablasController : Controller
     {
         private const int TamanoPagina = 13;
@@ -103,7 +99,211 @@ namespace WebOmnicell.Controllers
                 }).ToList(),
                 pag,
                 accionDetalle: "DetalleVenta",
+                accionNuevo: "Venta",
+                textoNuevo: "Nueva venta",
                 ids: pag.datos.Select(x => x.id).ToList());
+        }
+
+
+        // --------------------------- NUEVA VENTA ------------------------------
+
+        // Tipos de pago que acepta el panel (Venta.tipoPago es texto libre en la base).
+        private static readonly string[] TiposPagoVenta = { "Efectivo", "QR", "Transferencia", "Tarjeta" };
+
+        // Formulario para registrar una venta desde el panel, igual que FrmVentas:
+        // el vendedor y la sucursal salen de la sesión.
+        [HttpGet]
+        public IActionResult Venta()
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            var empleado = EmpleadoDeSesion();
+
+            if (empleado == null)
+            {
+                TempData["error"] = "Tu usuario no tiene un empleado asignado; no se puede registrar la venta.";
+                return RedirectToAction(nameof(Ventas));
+            }
+
+            return View(PrepararVenta(new VentaFormViewModel(), empleado));
+        }
+
+        // Guarda la venta y descuenta el stock, igual que VentaCln.registrarVenta.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarVenta(VentaFormViewModel datos)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            var empleado = EmpleadoDeSesion();
+
+            if (empleado == null)
+            {
+                TempData["error"] = "Tu usuario no tiene un empleado asignado; no se puede registrar la venta.";
+                return RedirectToAction(nameof(Ventas));
+            }
+
+            var modelo = datos;
+
+            modelo.Lineas = (modelo.Lineas ?? new List<VentaLineaForm>())
+                .Where(x => x.IdPantalla > 0 && x.Cantidad > 0)
+                .ToList();
+
+            if (!modelo.IdCliente.HasValue ||
+                !_context.Cliente.Any(x => x.id == modelo.IdCliente.Value && x.estado == 1))
+            {
+                ModelState.AddModelError(nameof(modelo.IdCliente), "Seleccione un cliente.");
+            }
+
+            if (string.IsNullOrWhiteSpace(modelo.TipoPago) || !TiposPagoVenta.Contains(modelo.TipoPago))
+                ModelState.AddModelError(nameof(modelo.TipoPago), "Seleccione un tipo de pago.");
+
+            if (modelo.Lineas.Count == 0)
+                ModelState.AddModelError(string.Empty, "Agregue al menos un producto a la venta.");
+
+            // El carrito se agrupa por pantalla: la misma pantalla no puede superar el stock.
+            var cantidades = modelo.Lineas
+                .GroupBy(x => x.IdPantalla)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Cantidad));
+
+            var productos = _context.Pantalla
+                .Where(x => cantidades.Keys.Contains(x.id) && x.estado == 1)
+                .Select(x => new { x.id, x.sku, x.precioVenta })
+                .ToList();
+
+            var inventario = _context.Inventario
+                .Where(x => x.idSucursal == empleado.idSucursal &&
+                            cantidades.Keys.Contains(x.idPantalla) && x.estado == 1)
+                .ToList();
+
+            foreach (var cantidad in cantidades)
+            {
+                var producto = productos.FirstOrDefault(x => x.id == cantidad.Key);
+
+                if (producto == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Uno de los productos ya no está disponible.");
+                    continue;
+                }
+
+                var fila = inventario.FirstOrDefault(x => x.idPantalla == cantidad.Key);
+
+                if (fila == null || fila.stockActual < cantidad.Value)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "No hay stock suficiente de " + producto.sku + " en esta sucursal.");
+                }
+            }
+
+            if (!ModelState.IsValid)
+                return View("Venta", PrepararVenta(modelo, empleado));
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+            var ahora = DateTime.Now;
+
+            // Venta, líneas y descuento de stock: se confirman juntos o no se guarda nada.
+            using var transaccion = _context.Database.BeginTransaction();
+
+            try
+            {
+                var venta = new Venta
+                {
+                    idCliente = modelo.IdCliente!.Value,
+                    idEmpleado = empleado.id,
+                    idSucursal = empleado.idSucursal,
+                    fechaVenta = ahora,
+                    tipoPago = modelo.TipoPago,
+                    montoTotal = 0,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = ahora,
+                    estado = 1
+                };
+
+                _context.Venta.Add(venta);
+                _context.SaveChanges();
+
+                foreach (var cantidad in cantidades)
+                {
+                    var producto = productos.First(x => x.id == cantidad.Key);
+
+                    // El stock se descuenta en la sucursal del vendedor.
+                    inventario.First(x => x.idPantalla == cantidad.Key).stockActual -= cantidad.Value;
+
+                    decimal subtotal = Math.Round(cantidad.Value * producto.precioVenta, 2);
+
+                    _context.VentaDetalle.Add(new VentaDetalle
+                    {
+                        idVenta = venta.id,
+                        idPantalla = producto.id,
+                        cantidad = cantidad.Value,
+                        precioUnitario = producto.precioVenta,
+                        subtotal = subtotal,
+                        usuarioRegistro = usuario,
+                        fechaRegistro = ahora,
+                        estado = 1
+                    });
+
+                    venta.montoTotal += subtotal;
+                }
+
+                _context.SaveChanges();
+                transaccion.Commit();
+
+                TempData["ok"] = "Venta N.º " + venta.id + " registrada correctamente.";
+                return RedirectToAction(nameof(DetalleVenta), new { id = venta.id });
+            }
+            catch
+            {
+                transaccion.Rollback();
+                throw;
+            }
+        }
+
+        // Completa las listas del formulario de venta para la sucursal del empleado.
+        private VentaFormViewModel PrepararVenta(VentaFormViewModel modelo, Empleado empleado)
+        {
+            modelo.Empleado = (empleado.nombres + " " + empleado.primerApellido).Trim();
+
+            modelo.Sucursal = _context.Sucursal
+                .Where(x => x.id == empleado.idSucursal)
+                .Select(x => x.nombre)
+                .FirstOrDefault() ?? string.Empty;
+
+            modelo.Clientes = _context.Cliente
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.razonSocial ?? x.nombres)
+                .ToList();
+
+            modelo.TiposPago = TiposPagoVenta.ToList();
+
+            // Solo lo que tiene fila de inventario en esa sucursal, con su stock real.
+            modelo.Productos = (from i in _context.Inventario
+                                join p in _context.Pantalla on i.idPantalla equals p.id
+                                join c in _context.Calidad on p.idCalidad equals c.id
+                                where i.estado == 1 && p.estado == 1 && i.idSucursal == empleado.idSucursal
+                                orderby p.descripcion
+                                select new ProductoDocumento
+                                {
+                                    Id = p.id,
+                                    Sku = p.sku,
+                                    Descripcion = p.descripcion,
+                                    Calidad = c.nombre,
+                                    Precio = p.precioVenta,
+                                    Stock = i.stockActual
+                                }).ToList();
+
+            return modelo;
+        }
+
+        // Empleado de la sesión: de ahí salen la sucursal y el vendedor del documento.
+        private Empleado? EmpleadoDeSesion()
+        {
+            if (!int.TryParse(HttpContext.Session.GetString("idEmpleado"), out int idEmpleado))
+                return null;
+
+            return _context.Empleado.FirstOrDefault(x => x.id == idEmpleado && x.estado == 1);
         }
 
 
@@ -211,7 +411,210 @@ namespace WebOmnicell.Controllers
                 }).ToList(),
                 pag,
                 accionDetalle: "DetalleCompra",
+                accionNuevo: "Compra",
+                textoNuevo: "Nueva compra",
                 ids: pag.datos.Select(x => x.id).ToList());
+        }
+
+
+        // --------------------------- NUEVA COMPRA -----------------------------
+
+        // Formulario para registrar una compra desde el panel, igual que FrmCompras:
+        // el empleado y la sucursal destino salen de la sesión.
+        [HttpGet]
+        public IActionResult Compra()
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var empleado = EmpleadoDeSesion();
+
+            if (empleado == null)
+            {
+                TempData["error"] = "Tu usuario no tiene un empleado asignado; no se puede registrar la compra.";
+                return RedirectToAction(nameof(Compras));
+            }
+
+            return View(PrepararCompra(new CompraFormViewModel(), empleado));
+        }
+
+        // Guarda la compra con sus líneas y suma las unidades al inventario, igual
+        // que CompraCln.registrarCompra en el escritorio.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult GuardarCompra(CompraFormViewModel datos)
+        {
+            if (!Acceso.HaySesion(HttpContext.Session))
+                return RedirectToAction("IniciarSesion", "Account");
+
+            if (!Acceso.PuedeVerAdministracion(HttpContext.Session))
+                return View("SinPermiso");
+
+            var empleado = EmpleadoDeSesion();
+
+            if (empleado == null)
+            {
+                TempData["error"] = "Tu usuario no tiene un empleado asignado; no se puede registrar la compra.";
+                return RedirectToAction(nameof(Compras));
+            }
+
+            var modelo = datos;
+
+            modelo.Factura = (modelo.Factura ?? string.Empty).Trim();
+
+            modelo.Lineas = (modelo.Lineas ?? new List<CompraLineaForm>())
+                .Where(x => x.IdPantalla > 0 && x.Cantidad > 0)
+                .ToList();
+
+            if (!modelo.IdProveedor.HasValue ||
+                !_context.Proveedor.Any(x => x.id == modelo.IdProveedor.Value && x.estado == 1))
+            {
+                ModelState.AddModelError(nameof(modelo.IdProveedor), "Seleccione un proveedor.");
+            }
+
+            if (modelo.Factura.Length == 0)
+                ModelState.AddModelError(nameof(modelo.Factura), "Ingrese el número de factura.");
+            else if (modelo.Factura.Length > 30)
+                ModelState.AddModelError(nameof(modelo.Factura), "La factura admite hasta 30 caracteres.");
+
+            if (modelo.Lineas.Count == 0)
+                ModelState.AddModelError(string.Empty, "Agregue al menos un producto a la compra.");
+
+            if (modelo.Lineas.Any(x => x.CostoUnitario <= 0))
+                ModelState.AddModelError(string.Empty, "El costo unitario debe ser mayor a cero.");
+
+            var idsProducto = modelo.Lineas.Select(x => x.IdPantalla).Distinct().ToList();
+
+            var productos = _context.Pantalla
+                .Where(x => idsProducto.Contains(x.id) && x.estado == 1)
+                .Select(x => new { x.id })
+                .ToList();
+
+            if (modelo.Lineas.Any(x => !productos.Any(p => p.id == x.IdPantalla)))
+                ModelState.AddModelError(string.Empty, "Uno de los productos ya no está disponible.");
+
+            if (!ModelState.IsValid)
+                return View("Compra", PrepararCompra(modelo, empleado));
+
+            string usuario = HttpContext.Session.GetString("usuario") ?? string.Empty;
+            var ahora = DateTime.Now;
+
+            // Compra, líneas e ingreso al inventario: se confirman juntos o nada.
+            using var transaccion = _context.Database.BeginTransaction();
+
+            try
+            {
+                var compra = new Compra
+                {
+                    idProveedor = modelo.IdProveedor!.Value,
+                    idEmpleado = empleado.id,
+                    fechaCompra = ahora,
+                    factura = modelo.Factura,
+                    costoTotal = 0,
+                    usuarioRegistro = usuario,
+                    fechaRegistro = ahora,
+                    estado = 1
+                };
+
+                _context.Compra.Add(compra);
+                _context.SaveChanges();
+
+                foreach (var linea in modelo.Lineas)
+                {
+                    decimal subtotal = Math.Round(linea.Cantidad * linea.CostoUnitario, 2);
+
+                    _context.CompraDetalle.Add(new CompraDetalle
+                    {
+                        idCompra = compra.id,
+                        idPantalla = linea.IdPantalla,
+                        cantidad = linea.Cantidad,
+                        costoUnitario = linea.CostoUnitario,
+                        subtotal = subtotal,
+                        usuarioRegistro = usuario,
+                        fechaRegistro = ahora,
+                        estado = 1
+                    });
+
+                    compra.costoTotal += subtotal;
+                }
+
+                // Las unidades entran al inventario de la sucursal del empleado.
+                var cantidades = modelo.Lineas
+                    .GroupBy(x => x.IdPantalla)
+                    .Select(g => new { idPantalla = g.Key, cantidad = g.Sum(x => x.Cantidad) })
+                    .ToList();
+
+                foreach (var cantidad in cantidades)
+                {
+                    var inventario = _context.Inventario.FirstOrDefault(x =>
+                        x.idSucursal == empleado.idSucursal && x.idPantalla == cantidad.idPantalla);
+
+                    if (inventario == null)
+                    {
+                        _context.Inventario.Add(new Inventario
+                        {
+                            idSucursal = empleado.idSucursal,
+                            idPantalla = cantidad.idPantalla,
+                            stockActual = cantidad.cantidad,
+                            stockMinimo = 0,
+                            usuarioRegistro = usuario,
+                            fechaRegistro = ahora,
+                            estado = 1
+                        });
+                    }
+                    else
+                    {
+                        inventario.stockActual += cantidad.cantidad;
+                        inventario.estado = 1;
+                    }
+                }
+
+                _context.SaveChanges();
+                transaccion.Commit();
+
+                TempData["ok"] = "Compra N.º " + compra.id + " registrada correctamente.";
+                return RedirectToAction(nameof(DetalleCompra), new { id = compra.id });
+            }
+            catch
+            {
+                transaccion.Rollback();
+                throw;
+            }
+        }
+
+        // Completa las listas del formulario de compra.
+        private CompraFormViewModel PrepararCompra(CompraFormViewModel modelo, Empleado empleado)
+        {
+            modelo.Empleado = (empleado.nombres + " " + empleado.primerApellido).Trim();
+
+            modelo.Sucursal = _context.Sucursal
+                .Where(x => x.id == empleado.idSucursal)
+                .Select(x => x.nombre)
+                .FirstOrDefault() ?? string.Empty;
+
+            modelo.Proveedores = _context.Proveedor
+                .Where(x => x.estado == 1)
+                .OrderBy(x => x.razonSocial)
+                .ToList();
+
+            modelo.Productos = (from p in _context.Pantalla
+                                join c in _context.Calidad on p.idCalidad equals c.id
+                                where p.estado == 1
+                                orderby p.descripcion
+                                select new ProductoDocumento
+                                {
+                                    Id = p.id,
+                                    Sku = p.sku,
+                                    Descripcion = p.descripcion,
+                                    Calidad = c.nombre,
+                                    Precio = p.precioVenta,
+                                    Stock = p.stockTotal
+                                }).ToList();
+
+            return modelo;
         }
 
 
@@ -243,7 +646,7 @@ namespace WebOmnicell.Controllers
                 Total = venta.MontoTotal.ToString("N2") + " Bs",
                 Columnas = new[]
                 {
-                    "SKU", "Marca", "Modelo", "Descripción", "Calidad", "Tecnología",
+                    "SKU", "Marca", "Modelo", "Descripción", "Calidad",
                     "Cantidad", "Precio (Bs)", "Subtotal (Bs)", "Garantía"
                 },
                 Datos = new List<DatoDetalle>
@@ -276,7 +679,6 @@ namespace WebOmnicell.Controllers
                     modeloPantalla,
                     linea.Descripcion,
                     linea.Calidad,
-                    linea.Tecnologia,
                     linea.Cantidad.ToString("0.##"),
                     linea.PrecioUnitario.ToString("N2"),
                     linea.Subtotal.ToString("N2"),
@@ -324,14 +726,14 @@ namespace WebOmnicell.Controllers
 
             var lineas = (from d in _context.CompraDetalle
                           join p in _context.Pantalla on d.idPantalla equals p.id
+                          join c in _context.Calidad on p.idCalidad equals c.id
                           where d.idCompra == id && d.estado == 1
                           orderby d.id
                           select new
                           {
                               p.sku,
                               p.descripcion,
-                              p.calidad,
-                              p.tecnologia,
+                              calidad = c.nombre,
                               d.idPantalla,
                               d.cantidad,
                               d.costoUnitario,
@@ -348,7 +750,7 @@ namespace WebOmnicell.Controllers
                 Total = cabecera.costoTotal.ToString("N2") + " Bs",
                 Columnas = new[]
                 {
-                    "SKU", "Marca", "Modelo", "Descripción", "Calidad", "Tecnología",
+                    "SKU", "Marca", "Modelo", "Descripción", "Calidad",
                     "Cantidad", "Costo unitario (Bs)", "Subtotal (Bs)"
                 },
                 Datos = new List<DatoDetalle>
@@ -382,7 +784,6 @@ namespace WebOmnicell.Controllers
                     modeloPantalla,
                     linea.descripcion,
                     linea.calidad,
-                    linea.tecnologia,
                     linea.cantidad.ToString("0.##"),
                     linea.costoUnitario.ToString("N2"),
                     linea.subtotal.ToString("N2")
@@ -465,14 +866,14 @@ namespace WebOmnicell.Controllers
 
             var lineas = (from d in _context.VentaDetalle
                           join p in _context.Pantalla on d.idPantalla equals p.id
+                          join c in _context.Calidad on p.idCalidad equals c.id
                           where d.idVenta == id && d.estado == 1
                           orderby d.id
                           select new
                           {
                               p.sku,
                               p.descripcion,
-                              p.calidad,
-                              p.tecnologia,
+                              calidad = c.nombre,
                               d.idPantalla,
                               d.cantidad,
                               d.precioUnitario,
@@ -499,7 +900,6 @@ namespace WebOmnicell.Controllers
                     Sku = linea.sku,
                     Descripcion = linea.descripcion,
                     Calidad = linea.calidad,
-                    Tecnologia = linea.tecnologia,
                     IdPantalla = linea.idPantalla,
                     Cantidad = linea.cantidad,
                     PrecioUnitario = linea.precioUnitario,
@@ -559,7 +959,6 @@ namespace WebOmnicell.Controllers
             public string Sku { get; set; } = string.Empty;
             public string Descripcion { get; set; } = string.Empty;
             public string Calidad { get; set; } = string.Empty;
-            public string Tecnologia { get; set; } = string.Empty;
             public string? Garantia { get; set; }
             public int IdPantalla { get; set; }
             public decimal Cantidad { get; set; }
@@ -757,18 +1156,18 @@ namespace WebOmnicell.Controllers
 
             parametro = (parametro ?? string.Empty).Trim();
 
-            var consulta = _context.Pantalla
-                .Where(x => x.estado == 1)
-                .Select(x => new
-                {
-                    x.id,
-                    x.sku,
-                    x.descripcion,
-                    x.calidad,
-                    x.tecnologia,
-                    x.precioVenta,
-                    x.stockTotal
-                });
+            var consulta = from p in _context.Pantalla
+                           join c in _context.Calidad on p.idCalidad equals c.id
+                           where p.estado == 1
+                           select new
+                           {
+                               p.id,
+                               p.sku,
+                               p.descripcion,
+                               calidad = c.nombre,
+                               p.precioVenta,
+                               p.stockTotal
+                           };
 
             if (parametro.Length > 0)
             {
@@ -783,14 +1182,13 @@ namespace WebOmnicell.Controllers
             var pag = Paginar(consulta.OrderBy(x => x.descripcion), pagina);
 
             return Lista("Pantallas", "Pantallas", parametro,
-                new[] { "N.º", "SKU", "Descripción", "Calidad", "Tecnología", "Precio (Bs)", "Stock" },
+                new[] { "N.º", "SKU", "Descripción", "Calidad", "Precio (Bs)", "Stock" },
                 pag.datos.Select(x => new[]
                 {
                     x.id.ToString(),
                     x.sku,
                     x.descripcion,
                     x.calidad,
-                    x.tecnologia,
                     x.precioVenta.ToString("N2"),
                     x.stockTotal.ToString("N0")
                 }).ToList(),
@@ -2115,15 +2513,17 @@ namespace WebOmnicell.Controllers
 
             if (id.HasValue)
             {
-                var pantalla = _context.Pantalla.FirstOrDefault(x => x.id == id.Value && x.estado == 1);
+                // Calidad incluida: el formulario la muestra en el desplegable.
+                var pantalla = _context.Pantalla
+                    .Include(x => x.Calidad)
+                    .FirstOrDefault(x => x.id == id.Value && x.estado == 1);
 
                 if (pantalla == null) return NotFound();
 
                 modelo.Id = pantalla.id;
                 modelo.Sku = pantalla.sku;
                 modelo.Descripcion = pantalla.descripcion;
-                modelo.Calidad = pantalla.calidad;
-                modelo.Tecnologia = pantalla.tecnologia;
+                modelo.Calidad = pantalla.Calidad?.nombre ?? string.Empty;
                 modelo.PrecioVenta = pantalla.precioVenta.ToString("0.00", CultureInfo.InvariantCulture);
                 modelo.StockTotal = pantalla.stockTotal;
 
@@ -2164,7 +2564,6 @@ namespace WebOmnicell.Controllers
             modelo.Sku = (modelo.Sku ?? string.Empty).Trim();
             modelo.Descripcion = (modelo.Descripcion ?? string.Empty).Trim();
             modelo.Calidad = (modelo.Calidad ?? string.Empty).Trim();
-            modelo.Tecnologia = (modelo.Tecnologia ?? string.Empty).Trim();
             modelo.PrecioVenta = (modelo.PrecioVenta ?? string.Empty).Trim();
             modelo.Marca = (modelo.Marca ?? string.Empty).Trim();
             modelo.Modelo = (modelo.Modelo ?? string.Empty).Trim();
@@ -2187,9 +2586,8 @@ namespace WebOmnicell.Controllers
 
             if (modelo.Calidad.Length == 0)
                 ModelState.AddModelError(nameof(modelo.Calidad), "Indique la calidad de la pantalla.");
-
-            if (modelo.Tecnologia.Length == 0)
-                ModelState.AddModelError(nameof(modelo.Tecnologia), "Indique la tecnología de la pantalla.");
+            else if (!_context.Calidad.Any(x => x.nombre == modelo.Calidad))
+                ModelState.AddModelError(nameof(modelo.Calidad), "Elija una calidad de la lista.");
 
             // Precio con punto decimal, como lo envía el input number del navegador.
             decimal precio = 0;
@@ -2230,8 +2628,7 @@ namespace WebOmnicell.Controllers
 
                     pantalla.sku = modelo.Sku;
                     pantalla.descripcion = modelo.Descripcion;
-                    pantalla.calidad = modelo.Calidad;
-                    pantalla.tecnologia = modelo.Tecnologia;
+                    pantalla.idCalidad = _context.Calidad.Where(x => x.nombre == modelo.Calidad).Select(x => x.id).FirstOrDefault();
                     pantalla.precioVenta = precio;
                     pantalla.usuarioRegistro = usuario;
 
@@ -2284,8 +2681,7 @@ namespace WebOmnicell.Controllers
                     {
                         sku = modelo.Sku,
                         descripcion = modelo.Descripcion,
-                        calidad = modelo.Calidad,
-                        tecnologia = modelo.Tecnologia,
+                        idCalidad = _context.Calidad.Where(x => x.nombre == modelo.Calidad).Select(x => x.id).FirstOrDefault(),
                         precioVenta = precio,
                         stockTotal = 0,
                         usuarioRegistro = usuario,
@@ -2401,21 +2797,12 @@ namespace WebOmnicell.Controllers
             return modelo.id;
         }
 
-        // Calidades, tecnologías, marcas y modelos que ya existen, para sugerir
-        // mientras se escribe y no llenar la tabla de variantes del mismo valor.
+        // Calidad y tecnología salen de sus catálogos; marcas y modelos, de los
+        // que ya existen. Así no se llenan las tablas de variantes del mismo valor.
         private void PrepararPantalla(PantallaFormViewModel modelo)
         {
-            modelo.Calidades = _context.Pantalla
-                .Where(x => x.estado == 1 && x.calidad != "")
-                .Select(x => x.calidad)
-                .Distinct()
-                .OrderBy(x => x)
-                .ToList();
-
-            modelo.Tecnologias = _context.Pantalla
-                .Where(x => x.estado == 1 && x.tecnologia != "")
-                .Select(x => x.tecnologia)
-                .Distinct()
+            modelo.Calidades = _context.Calidad
+                .Select(x => x.nombre)
                 .OrderBy(x => x)
                 .ToList();
 
@@ -2490,7 +2877,8 @@ namespace WebOmnicell.Controllers
             bool filtroActivo = false,
             int filtroTotal = 0,
             List<TarjetaItem>? tarjetas = null,
-            string[]? anchos = null)
+            string[]? anchos = null,
+            string? accionNuevo = null)
         {
             return View("Lista", new TablaViewModel
             {
@@ -2505,6 +2893,7 @@ namespace WebOmnicell.Controllers
                 TotalPaginas = pag.totalPaginas,
                 AccionEditar = accionEditar,
                 TextoNuevo = textoNuevo,
+                AccionNuevo = accionNuevo ?? accionEditar,
                 AccionEliminar = accionEliminar,
                 AccionDetalle = accionDetalle,
                 Ids = ids ?? new List<int>(),

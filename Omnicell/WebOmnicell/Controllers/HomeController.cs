@@ -4,9 +4,7 @@ using WebOmnicell.Models;
 
 namespace WebOmnicell.Controllers
 {
-    /// <summary>
-    /// Páginas generales del sitio: inicio, aviso de privacidad y pantalla de error.
-    /// </summary>
+    // Páginas generales del sitio: inicio, aviso de privacidad y pantalla de error.
     public class HomeController : Controller
     {
         public IActionResult Index()

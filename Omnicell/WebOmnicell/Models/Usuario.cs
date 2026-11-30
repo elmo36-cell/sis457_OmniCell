@@ -3,9 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Usuario del script ddl_dml_labomnicell.sql. Solo los campos que usa el login.
-    /// </summary>
+    // Tabla Usuario del script ddl_dml_labomnicell.sql.
     [Table("Usuario")]
     public class Usuario
     {

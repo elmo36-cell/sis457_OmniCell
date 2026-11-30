@@ -2,11 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Formulario para fijar el stock mínimo de una fila de inventario
-    /// (una sucursal y una pantalla). El mínimo vive en Inventario, no en Pantalla,
-    /// así que se captura fila por fila desde Tablas/Inventario.
-    /// </summary>
+    // Formulario para fijar el stock mínimo de una fila de inventario (una sucursal y una pantalla).
     public class InventarioMinimoViewModel
     {
         public int Id { get; set; }

@@ -3,10 +3,7 @@ using WebOmnicell.Models;
 
 namespace WebOmnicell.Data
 {
-    /// <summary>
-    /// Acceso a la base LabOmnicell que ya existe (el script no se recrea desde aquí).
-    /// Equivale al LabOmnicellEntities del CAD, pero con EF Core.
-    /// </summary>
+    // Acceso a la base LabOmnicell que ya existe (el script no se recrea desde aquí).
     public class LabOmnicellContext : DbContext
     {
         public LabOmnicellContext(DbContextOptions<LabOmnicellContext> options) : base(options)
@@ -19,6 +16,7 @@ namespace WebOmnicell.Data
         public DbSet<Empleado> Empleado => Set<Empleado>();
         public DbSet<Proveedor> Proveedor => Set<Proveedor>();
         public DbSet<Marca> Marca => Set<Marca>();
+        public DbSet<Calidad> Calidad => Set<Calidad>();
         public DbSet<Modelo> Modelo => Set<Modelo>();
         public DbSet<Sucursal> Sucursal => Set<Sucursal>();
         public DbSet<Inventario> Inventario => Set<Inventario>();

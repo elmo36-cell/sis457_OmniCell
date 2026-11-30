@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos del formulario web de modelos. Cada modelo pertenece a una marca activa
-    /// y su nombre no se repite dentro de esa marca.
-    /// </summary>
+    // Datos del formulario web de modelos.
     public class ModeloFormViewModel
     {
         public int? Id { get; set; }

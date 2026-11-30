@@ -1,0 +1,453 @@
+@model WebOmnicell.Models.VentaFormViewModel
+
+@{
+    ViewData["Title"] = "Nueva venta";
+    ViewData["BodyClass"] = "app-shell";
+
+    // Líneas que vuelven del servidor cuando la validación falló.
+    var filas = new List<(ProductoDocumento Producto, decimal Cantidad)>();
+
+    foreach (VentaLineaForm linea in Model.Lineas)
+    {
+        ProductoDocumento? producto = Model.Productos.FirstOrDefault(x => x.Id == linea.IdPantalla);
+
+        if (producto != null)
+            filas.Add((producto, linea.Cantidad));
+    }
+}
+
+<div class="table-layout">
+
+    <div class="table-panel">
+
+        <!-- Encabezado del módulo -->
+        <div class="catalog-toolbar">
+
+            <div class="toolbar-text">
+
+                <nav class="crumbs">
+                    <a asp-controller="Tablas" asp-action="Index">
+                        <i class="bi bi-grid"></i>
+                        Inicio
+                    </a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <a asp-action="Ventas">Ventas</a>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                    <span>Nueva</span>
+                </nav>
+
+                <h1>Nueva venta</h1>
+
+                <p>Registra la venta y descuenta el stock de la sucursal del vendedor.</p>
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <a class="clear-filters" asp-action="Ventas">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al listado
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrap form-wrap">
+
+            <form method="post" asp-action="GuardarVenta" id="form-venta">
+
+                <div asp-validation-summary="ModelOnly" class="login-validation"></div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label asp-for="IdCliente">Cliente</label>
+
+                        <!-- BUSCADOR DE CLIENTE: filtra la lista por nombre o CI/NIT -->
+                        <input id="buscar-cliente"
+                               class="campo-buscador"
+                               type="search"
+                               data-filtra="#cliente"
+                               placeholder="Buscar por nombre o CI/NIT"
+                               autocomplete="off"
+                               aria-label="Buscar cliente por nombre o CI/NIT" />
+
+                        <select asp-for="IdCliente" id="cliente">
+                            <option value="">— Seleccione un cliente —</option>
+
+                            @foreach (Cliente cliente in Model.Clientes)
+                            {
+                                string nombre = cliente.razonSocial ??
+                                    ((cliente.nombres + " " + cliente.primerApellido).Trim());
+
+                                <option value="@cliente.id">@nombre · @cliente.nitCi</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="IdCliente" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="TipoPago">Tipo de pago</label>
+
+                        <select asp-for="TipoPago">
+                            <option value="">— Seleccione —</option>
+
+                            @foreach (string tipo in Model.TiposPago)
+                            {
+                                <option value="@tipo">@tipo</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="TipoPago" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label>Vendedor</label>
+
+                        <input value="@Model.Empleado" disabled />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Sucursal</label>
+
+                        <input value="@Model.Sucursal" disabled />
+                    </div>
+
+                </div>
+
+
+                <p class="detail-note form-subtitle">
+                    Productos de la venta. El precio lo toma de la pantalla y el stock se
+                    valida en la sucursal al guardar.
+                </p>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="producto">Producto</label>
+
+                        <!-- BUSCADOR DE PRODUCTO: filtra por SKU, descripción o calidad -->
+                        <input id="buscar-producto"
+                               class="campo-buscador"
+                               type="search"
+                               data-filtra="#producto"
+                               placeholder="Buscar por SKU, descripción o calidad"
+                               autocomplete="off"
+                               aria-label="Buscar producto por SKU, descripción o calidad" />
+
+                        <select id="producto">
+                            <option value="">— Seleccione una pantalla —</option>
+
+                            @foreach (ProductoDocumento producto in Model.Productos)
+                            {
+                                string texto = producto.Sku + " · " + producto.Descripcion +
+                                               " (" + producto.Calidad + ")";
+
+                                <option value="@producto.Id"
+                                        data-precio="@producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-stock="@producto.Stock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-texto="@texto">
+                                    @texto · stock @producto.Stock.ToString("N0")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="cantidad">Cantidad</label>
+
+                        <input id="cantidad" type="number" min="1" step="1" value="1" autocomplete="off" />
+                    </div>
+
+                </div>
+
+                @if (Model.Productos.Count == 0)
+                {
+                    <p class="detail-note">
+                        No hay pantallas con inventario en tu sucursal. Registra una compra
+                        para ingresar stock.
+                    </p>
+                }
+
+                <div class="form-actions">
+
+                    <button type="button" class="btn-primary btn-new" id="btn-agregar">
+                        <i class="bi bi-plus-lg"></i>
+                        Agregar producto
+                    </button>
+
+                </div>
+
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 44px;">#</th>
+                            <th>Producto</th>
+                            <th style="width: 110px;">Cantidad</th>
+                            <th style="width: 130px;">Precio (Bs)</th>
+                            <th style="width: 140px;">Subtotal (Bs)</th>
+                            <th style="width: 70px;">&nbsp;</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="carrito">
+
+                        @foreach (var fila in filas)
+                        {
+                            <tr class="linea"
+                                data-precio="@fila.Producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                data-stock="@fila.Producto.Stock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
+
+                                <td class="linea-numero"></td>
+
+                                <td>
+                                    <input type="hidden" class="linea-producto" value="@fila.Producto.Id" />
+                                    <span>@fila.Producto.Sku · @fila.Producto.Descripcion</span>
+                                </td>
+
+                                <td>
+                                    <input class="linea-cantidad"
+                                           type="number"
+                                           min="1"
+                                           step="1"
+                                           max="@fila.Producto.Stock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                           value="@fila.Cantidad.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                                </td>
+
+                                <td>@fila.Producto.Precio.ToString("N2")</td>
+
+                                <td class="linea-subtotal"></td>
+
+                                <td>
+                                    <button type="button" class="row-action icono danger quitar-linea"
+                                            title="Quitar" aria-label="Quitar producto">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (filas.Count == 0)
+                        {
+                            <tr id="carrito-vacio">
+                                <td colspan="6">
+                                    Todavía no agregaste productos a la venta.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+
+
+                <div class="form-actions">
+
+                    <span class="detail-total">
+                        <span class="detail-total-label">Total de la venta</span>
+                        <strong id="total-venta">0,00 Bs</strong>
+                    </span>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn-primary btn-new">
+                        <i class="bi bi-save"></i>
+                        Registrar venta
+                    </button>
+
+                    <a class="clear-filters" asp-action="Ventas">Cancelar</a>
+
+                </div>
+
+                <noscript>
+                    <p class="detail-note">
+                        Para agregar productos al carrito hace falta JavaScript.
+                    </p>
+                </noscript>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            const cuerpo = document.getElementById('carrito');
+            const vacio = document.getElementById('carrito-vacio');
+            const total = document.getElementById('total-venta');
+            const select = document.getElementById('producto');
+            const cantidad = document.getElementById('cantidad');
+            const agregar = document.getElementById('btn-agregar');
+
+            if (!cuerpo || !select || !cantidad || !agregar) {
+                return;
+            }
+
+            const formato = new Intl.NumberFormat('es-BO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            function numero(valor) {
+                const texto = String(valor || '').replace(',', '.');
+                const convertido = parseFloat(texto);
+                return isNaN(convertido) ? 0 : convertido;
+            }
+
+            function filas() {
+                return Array.from(cuerpo.querySelectorAll('tr.linea'));
+            }
+
+            function reindexar() {
+                const lista = filas();
+
+                lista.forEach(function (fila, i) {
+                    fila.querySelector('.linea-producto').name = 'Lineas[' + i + '].IdPantalla';
+                    fila.querySelector('.linea-cantidad').name = 'Lineas[' + i + '].Cantidad';
+                    fila.querySelector('.linea-numero').textContent = i + 1;
+                });
+
+                if (vacio) {
+                    vacio.hidden = lista.length > 0;
+                }
+            }
+
+            function recalcular() {
+                let suma = 0;
+
+                filas().forEach(function (fila) {
+                    const cant = numero(fila.querySelector('.linea-cantidad').value);
+                    const precio = numero(fila.dataset.precio);
+                    const subtotal = cant * precio;
+
+                    fila.querySelector('.linea-subtotal').textContent = formato.format(subtotal);
+                    suma += subtotal;
+                });
+
+                total.textContent = formato.format(suma) + ' Bs';
+            }
+
+            // Al cambiar la cantidad de una línea, el subtotal y el total se
+            // recalculan en el acto, sin esperar a guardar.
+            cuerpo.addEventListener('input', function (evento) {
+                if (evento.target.classList.contains('linea-cantidad')) {
+                    recalcular();
+                }
+            });
+
+            // Al salir del campo se corrige la cantidad contra el stock disponible.
+            cuerpo.addEventListener('change', function (evento) {
+                if (!evento.target.classList.contains('linea-cantidad')) {
+                    return;
+                }
+
+                const fila = evento.target.closest('tr');
+                const stock = numero(fila.dataset.stock);
+                const cant = Math.trunc(numero(evento.target.value));
+
+                if (cant < 1) {
+                    evento.target.value = 1;
+                } else if (cant > stock) {
+                    alert('No hay stock suficiente: el máximo es ' + stock + '.');
+                    evento.target.value = stock;
+                }
+
+                recalcular();
+            });
+
+            cuerpo.addEventListener('click', function (evento) {
+                const quitar = evento.target.closest('.quitar-linea');
+
+                if (!quitar) {
+                    return;
+                }
+
+                quitar.closest('tr').remove();
+                reindexar();
+                recalcular();
+            });
+
+            agregar.addEventListener('click', function () {
+                const opcion = select.options[select.selectedIndex];
+
+                if (!opcion || !opcion.value) {
+                    alert('Seleccione un producto.');
+                    return;
+                }
+
+                const stock = numero(opcion.dataset.stock);
+                const cant = Math.trunc(numero(cantidad.value));
+
+                if (cant < 1) {
+                    alert('Ingrese una cantidad válida.');
+                    return;
+                }
+
+                // La misma pantalla se acumula en una sola línea.
+                const existente = filas().filter(function (fila) {
+                    return fila.querySelector('.linea-producto').value === opcion.value;
+                })[0];
+
+                if (existente) {
+                    const campo = existente.querySelector('.linea-cantidad');
+                    const nueva = numero(campo.value) + cant;
+
+                    if (nueva > stock) {
+                        alert('No hay stock suficiente de ' + opcion.dataset.texto + '.');
+                        return;
+                    }
+
+                    // Se actualiza la cantidad de la línea y el total al instante.
+                    campo.value = nueva;
+                    reindexar();
+                    recalcular();
+                    return;
+                }
+
+                if (cant > stock) {
+                    alert('No hay stock suficiente de ' + opcion.dataset.texto + '.');
+                    return;
+                }
+
+                const fila = document.createElement('tr');
+
+                fila.className = 'linea';
+                fila.dataset.precio = opcion.dataset.precio || '0';
+                fila.dataset.stock = opcion.dataset.stock || '0';
+
+                fila.innerHTML =
+                    '<td class="linea-numero"></td>' +
+                    '<td><input type="hidden" class="linea-producto" value="' + opcion.value + '" />' +
+                    '<span>' + opcion.dataset.texto + '</span></td>' +
+                    '<td><input class="linea-cantidad" type="number" min="1" step="1" ' +
+                    'max="' + stock + '" value="' + cant + '" /></td>' +
+                    '<td>' + formato.format(numero(opcion.dataset.precio)) + '</td>' +
+                    '<td class="linea-subtotal"></td>' +
+                    '<td><button type="button" class="row-action icono danger quitar-linea" ' +
+                    'title="Quitar" aria-label="Quitar producto"><i class="bi bi-trash"></i></button></td>';
+
+                cuerpo.appendChild(fila);
+                reindexar();
+                recalcular();
+            });
+
+            reindexar();
+            recalcular();
+        })();
+    </script>
+}

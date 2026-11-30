@@ -1,16 +1,13 @@
 namespace WebOmnicell.Models
 {
-    /// <summary>Un dato del encabezado de un documento (venta o compra).</summary>
+    // Un dato del encabezado de un documento (venta o compra).
     public class DatoDetalle
     {
         public string Etiqueta { get; set; } = string.Empty;
         public string Valor { get; set; } = string.Empty;
     }
 
-    /// <summary>
-    /// Encabezado y líneas del detalle de una venta o de una compra. Es la misma
-    /// información que muestran FrmDetalleVenta y FrmDetalleCompra del escritorio.
-    /// </summary>
+    // Encabezado y líneas del detalle de una venta o de una compra.
     public class DetalleDocumentoViewModel
     {
         public int Id { get; set; }

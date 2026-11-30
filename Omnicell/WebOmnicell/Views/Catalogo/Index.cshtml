@@ -116,6 +116,12 @@
                        asp-route-modelo="@modeloActual"
                        asp-route-orden="@ordenParam"
                        asp-route-soloDisponibles="@disponibleParam">
+                        @{ string? fotoCalidad = Imagenes.RutaCalidad(Entorno, calidad); }
+                        @if (fotoCalidad != null)
+                        {
+                            <img class="filter-thumb" src="@fotoCalidad" alt="" loading="lazy" />
+                        }
+
                         <span>@calidad</span>
                     </a>
                 }
@@ -367,7 +373,7 @@
 
                     @foreach (var pantalla in Model)
                     {
-                        string? imagen = Imagenes.RutaPantalla(Entorno, pantalla.sku, pantalla.calidad);
+                        string? imagen = Imagenes.RutaPantalla(Entorno, pantalla.sku, pantalla.Calidad?.nombre ?? string.Empty);
 
                         <div class="product-card">
 
@@ -389,7 +395,7 @@
                                     <i class="bi bi-phone"></i>
                                 }
 
-                                <span class="product-badge">@pantalla.calidad</span>
+                                <span class="product-badge">@pantalla.Calidad?.nombre</span>
                             </div>
 
                             <div class="product-body">
@@ -401,12 +407,7 @@
                                 </h3>
 
                                 <div class="product-meta">
-                                    <span>
-                                        <i class="bi bi-layers"></i>
-                                        @pantalla.tecnologia
-                                    </span>
-
-                                    @{
+                                        @{
                                         bool hayStock = disponibles.Contains(pantalla.id);
                                     }
 

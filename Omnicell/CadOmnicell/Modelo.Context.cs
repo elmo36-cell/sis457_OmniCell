@@ -35,6 +35,8 @@ public partial class LabOmnicellEntities : DbContext
     }
 
 
+    public virtual DbSet<Calidad> Calidad { get; set; }
+
     public virtual DbSet<Cliente> Cliente { get; set; }
 
     public virtual DbSet<Compatibilidad> Compatibilidad { get; set; }

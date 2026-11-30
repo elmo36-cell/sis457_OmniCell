@@ -111,7 +111,6 @@
             // lblNumeroCompra
             // 
             this.lblNumeroCompra.AutoSize = true;
-            this.lblNumeroCompra.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblNumeroCompra.Location = new System.Drawing.Point(631, 150);
             this.lblNumeroCompra.Name = "lblNumeroCompra";
             this.lblNumeroCompra.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -122,7 +121,6 @@
             // label9
             // 
             this.label9.AutoSize = true;
-            this.label9.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label9.Location = new System.Drawing.Point(9, 149);
             this.label9.Name = "label9";
             this.label9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -133,7 +131,6 @@
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label8.Location = new System.Drawing.Point(9, 74);
             this.label8.Name = "label8";
             this.label8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -144,7 +141,6 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label6.Location = new System.Drawing.Point(644, 112);
             this.label6.Name = "label6";
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -155,7 +151,6 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label5.Location = new System.Drawing.Point(643, 74);
             this.label5.Name = "label5";
             this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -166,7 +161,6 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label4.Location = new System.Drawing.Point(803, 444);
             this.label4.Name = "label4";
             this.label4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -177,7 +171,6 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label3.Location = new System.Drawing.Point(635, 36);
             this.label3.Name = "label3";
             this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -188,7 +181,6 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label2.Location = new System.Drawing.Point(9, 36);
             this.label2.Name = "label2";
             this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -199,7 +191,6 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.label1.Location = new System.Drawing.Point(9, 115);
             this.label1.Name = "label1";
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -210,7 +201,6 @@
             // lblContacto
             // 
             this.lblContacto.AutoSize = true;
-            this.lblContacto.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblContacto.Location = new System.Drawing.Point(733, 112);
             this.lblContacto.Name = "lblContacto";
             this.lblContacto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -221,7 +211,6 @@
             // lblNumeroVenta
             // 
             this.lblNumeroVenta.AutoSize = true;
-            this.lblNumeroVenta.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblNumeroVenta.Location = new System.Drawing.Point(733, 150);
             this.lblNumeroVenta.Name = "lblNumeroVenta";
             this.lblNumeroVenta.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -249,7 +238,7 @@
             this.dgvDetalleCompra.Name = "dgvDetalleCompra";
             dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle12.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle12.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 9F);
             dataGridViewCellStyle12.ForeColor = System.Drawing.SystemColors.WindowText;
             dataGridViewCellStyle12.SelectionBackColor = System.Drawing.SystemColors.Highlight;
             dataGridViewCellStyle12.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
@@ -316,7 +305,6 @@
             // lblTotal
             // 
             this.lblTotal.AutoSize = true;
-            this.lblTotal.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTotal.Location = new System.Drawing.Point(918, 443);
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -327,7 +315,6 @@
             // lblProductosVendidos
             // 
             this.lblProductosVendidos.AutoSize = true;
-            this.lblProductosVendidos.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblProductosVendidos.Location = new System.Drawing.Point(9, 186);
             this.lblProductosVendidos.Name = "lblProductosVendidos";
             this.lblProductosVendidos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -338,7 +325,6 @@
             // lblTelefono
             // 
             this.lblTelefono.AutoSize = true;
-            this.lblTelefono.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTelefono.Location = new System.Drawing.Point(90, 149);
             this.lblTelefono.Name = "lblTelefono";
             this.lblTelefono.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -349,7 +335,6 @@
             // lblFactura
             // 
             this.lblFactura.AutoSize = true;
-            this.lblFactura.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblFactura.Location = new System.Drawing.Point(733, 74);
             this.lblFactura.Name = "lblFactura";
             this.lblFactura.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -371,7 +356,6 @@
             // lblEmpleado
             // 
             this.lblEmpleado.AutoSize = true;
-            this.lblEmpleado.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblEmpleado.Location = new System.Drawing.Point(733, 36);
             this.lblEmpleado.Name = "lblEmpleado";
             this.lblEmpleado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -382,7 +366,6 @@
             // lblPais
             // 
             this.lblPais.AutoSize = true;
-            this.lblPais.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblPais.Location = new System.Drawing.Point(80, 74);
             this.lblPais.Name = "lblPais";
             this.lblPais.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -393,7 +376,6 @@
             // lblProveedor
             // 
             this.lblProveedor.AutoSize = true;
-            this.lblProveedor.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblProveedor.Location = new System.Drawing.Point(108, 36);
             this.lblProveedor.Name = "lblProveedor";
             this.lblProveedor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -404,7 +386,6 @@
             // lblFechaCompra
             // 
             this.lblFechaCompra.AutoSize = true;
-            this.lblFechaCompra.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblFechaCompra.Location = new System.Drawing.Point(163, 115);
             this.lblFechaCompra.Name = "lblFechaCompra";
             this.lblFechaCompra.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));

@@ -6,15 +6,7 @@ using WebOmnicell.Servicios;
 
 namespace WebOmnicell.Controllers
 {
-    /// <summary>
-    /// Catálogo de pantallas, público: no pide sesión para que lo vea un cliente.
-    /// Hace lo mismo que paPantallaListar: solo las activas y búsqueda por sku,
-    /// descripción y calidad. Además busca y filtra por marca y modelo de celular
-    /// con la tabla Compatibilidad, que es como busca un cliente («iPhone 13»).
-    /// La ficha (Detalle) muestra los modelos compatibles. Se puede ordenar por
-    /// precio y dejar solo lo que tiene stock. El stock por sucursal y los mínimos
-    /// no se publican: la página solo dice si hay disponibilidad.
-    /// </summary>
+    // Catálogo de pantallas, público: no pide sesión para que lo vea un cliente.
     public class CatalogoController : Controller
     {
         private const int TamanoPagina = 10;
@@ -56,7 +48,11 @@ namespace WebOmnicell.Controllers
                 else if (idMarca == 0) idMarca = duenio.idMarca;
             }
 
-            var consulta = _context.Pantalla.Where(x => x.estado == 1);
+            // Calidad incluida: la tarjeta del catálogo usa su nombre para elegir la
+            // foto del producto (y para el distintivo de la calidad).
+            var consulta = _context.Pantalla
+                .Include(x => x.Calidad)
+                .Where(x => x.estado == 1);
 
             if (parametro.Length > 0)
             {
@@ -73,13 +69,13 @@ namespace WebOmnicell.Controllers
                                        select c.idPantalla;
 
                 consulta = consulta.Where(x =>
-                    EF.Functions.Like(x.sku + " " + x.descripcion + " " + x.calidad, patron)
+                    EF.Functions.Like(x.sku + " " + x.descripcion + " " + (x.Calidad != null ? x.Calidad.nombre : string.Empty), patron)
                     || porModeloBuscado.Contains(x.id));
             }
 
             if (calidad.Length > 0)
             {
-                consulta = consulta.Where(x => x.calidad == calidad);
+                consulta = consulta.Where(x => x.Calidad != null && x.Calidad.nombre == calidad);
             }
 
             // Filtro por marca: pantallas que encajan en algún modelo de esa marca.
@@ -111,11 +107,9 @@ namespace WebOmnicell.Controllers
                     i.idPantalla == x.id && i.estado == 1 && i.stockActual > 0));
             }
 
-            // Las calidades que existen hoy en la base alimentan el panel de filtros.
-            ViewBag.Calidades = _context.Pantalla
-                .Where(x => x.estado == 1)
-                .Select(x => x.calidad)
-                .Distinct()
+            // El catálogo de calidades alimenta el panel de filtros.
+            ViewBag.Calidades = _context.Calidad
+                .Select(x => x.nombre)
                 .OrderBy(x => x)
                 .ToList();
 
@@ -198,7 +192,10 @@ namespace WebOmnicell.Controllers
         [HttpGet]
         public IActionResult Detalle(int id)
         {
-            var pantalla = _context.Pantalla.FirstOrDefault(x => x.id == id && x.estado == 1);
+            // Calidad incluida: de ella sale la foto cuando el SKU no tiene una propia.
+            var pantalla = _context.Pantalla
+                .Include(x => x.Calidad)
+                .FirstOrDefault(x => x.id == id && x.estado == 1);
 
             if (pantalla == null) return NotFound();
 
@@ -209,7 +206,7 @@ namespace WebOmnicell.Controllers
             var modelo = new PantallaDetalleViewModel
             {
                 Pantalla = pantalla,
-                Imagen = Imagenes.RutaPantalla(_entorno, pantalla.sku, pantalla.calidad),
+                Imagen = Imagenes.RutaPantalla(_entorno, pantalla.sku, pantalla.Calidad?.nombre ?? string.Empty),
                 Disponible = disponible,
 
                 // Modelos de celular en los que encaja esta pantalla.

@@ -246,8 +246,7 @@ namespace CpOmnicell
                     throw new Exception("No se encontró la pantalla seleccionada.");
 
                 nudPrecioCompra.Value = Math.Min(pantalla.precioVenta, nudPrecioCompra.Maximum);
-                txtCalidad.Text = pantalla.calidad;
-                txtTecnologia.Text = pantalla.tecnologia;
+                txtCalidad.Text = pantalla.CalidadCatalogo?.nombre;
 
                 decimal stock = InventarioCln.obtenerStock(idSucursalSesion, pantalla.id);
                 txtStock.Text = stock.ToString(Formatos.Monto);
@@ -310,7 +309,6 @@ namespace CpOmnicell
             limpiarModelos();
 
             txtCalidad.Clear();
-            txtTecnologia.Clear();
             txtStock.Clear();
 
             nudCantidad.Value = 0;
@@ -403,7 +401,7 @@ namespace CpOmnicell
                     Descripcion = pantalla.descripcion,
                     Marca = cbxMarca.Text,
                     Modelo = cbxModelo.Text,
-                    Calidad = pantalla.calidad,
+                    Calidad = pantalla.CalidadCatalogo?.nombre,
                     Cantidad = cantidad,
                     Precio = precio
                 });

@@ -2,11 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos del formulario web de empleados. Reproduce las reglas de EmpleadoCln
-    /// del escritorio: el CI identifica al empleado y no se repite, la sucursal es
-    /// obligatoria y el celular se guarda solo con números.
-    /// </summary>
+    // Datos del formulario web de empleados.
     public class EmpleadoFormViewModel
     {
         public int? Id { get; set; }

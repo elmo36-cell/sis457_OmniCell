@@ -4,19 +4,21 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="bc6d7bc424434b038da85385316dff31" Name="Diagram1">
+      <Diagram DiagramId="bc6d7bc424434b038da85385316dff31" Name="Diagram1" ZoomLevel="75">
+        <EntityTypeShape EntityType="LabOmnicellModel.Calidad" Width="1.5" PointX="6.875" PointY="7.5" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Cliente" Width="1.5" PointX="0.875" PointY="0.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Tecnologia" Width="1.5" PointX="10.5" PointY="7" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Compatibilidad" Width="1.5" PointX="10.625" PointY="3.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Compra" Width="1.5" PointX="5" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Compra" Width="1.5" PointX="4.875" PointY="4.5" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.CompraDetalle" Width="1.5" PointX="8.625" PointY="3.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Empleado" Width="1.5" PointX="3" PointY="4.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Inventario" Width="1.5" PointX="0.625" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Empleado" Width="1.5" PointX="2.75" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Inventario" Width="1.5" PointX="12.625" PointY="0.5" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Marca" Width="1.5" PointX="8.625" PointY="0.625" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Modelo" Width="1.5" PointX="10.5" PointY="0.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Pantalla" Width="1.5" PointX="7.125" PointY="7.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Proveedor" Width="1.5" PointX="5" PointY="8.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Pantalla" Width="1.5" PointX="12.625" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Proveedor" Width="1.5" PointX="8.75" PointY="6.75" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Rol" Width="1.5" PointX="6.75" PointY="0.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="LabOmnicellModel.Sucursal" Width="1.5" PointX="0.875" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="LabOmnicellModel.Sucursal" Width="1.5" PointX="0.75" PointY="4.875" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Usuario" Width="1.5" PointX="6.875" PointY="3.75" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.Venta" Width="1.5" PointX="2.875" PointY="0.5" IsExpanded="true" />
         <EntityTypeShape EntityType="LabOmnicellModel.VentaDetalle" Width="1.5" PointX="4.875" PointY="0.625" IsExpanded="true" />
@@ -32,6 +34,8 @@
         <AssociationConnector Association="LabOmnicellModel.fk_Venta_Empleado" ManuallyRouted="false" />
         <AssociationConnector Association="LabOmnicellModel.fk_Inventario_Pantalla" ManuallyRouted="false" />
         <AssociationConnector Association="LabOmnicellModel.fk_Inventario_Sucursal" ManuallyRouted="false" />
+        <AssociationConnector Association="LabOmnicellModel.fk_Pantalla_Calidad" ManuallyRouted="false" />
+        <AssociationConnector Association="LabOmnicellModel.fk_Pantalla_Tecnologia" ManuallyRouted="false" />
         <AssociationConnector Association="LabOmnicellModel.fk_Modelo_Marca" ManuallyRouted="false" />
         <AssociationConnector Association="LabOmnicellModel.fk_VentaDetalle_Pantalla" ManuallyRouted="false" />
         <AssociationConnector Association="LabOmnicellModel.fk_Usuario_Rol" ManuallyRouted="false" />

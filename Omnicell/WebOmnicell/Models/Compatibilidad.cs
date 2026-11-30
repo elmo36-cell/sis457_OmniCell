@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Compatibilidad del script ddl_dml_labomnicell.sql: une una pantalla
-    /// con los modelos de celular en los que se puede usar.
-    /// </summary>
+    // Tabla Compatibilidad: qué modelos de celular aceptan cada pantalla.
     [Table("Compatibilidad")]
     public class Compatibilidad
     {

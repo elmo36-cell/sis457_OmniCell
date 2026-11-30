@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos de la página de pago: lo que el cliente escribe, la sucursal donde
-    /// retira y el resumen del carrito que confirma.
-    /// </summary>
+    // Datos de la página de pago: cliente, sucursal de retiro y resumen.
     public class CheckoutViewModel
     {
         [Required(ErrorMessage = "Escribe tu CI o NIT.")]
@@ -67,10 +64,7 @@ namespace WebOmnicell.Models
         public decimal Total => Lineas.Sum(x => x.Subtotal);
     }
 
-    /// <summary>
-    /// Resultado del alta del pedido: el número de venta y si el comprobante
-    /// salió por correo (falso si el correo no está configurado o falló).
-    /// </summary>
+    // Resultado del alta del pedido: número de venta y si el comprobante se envió.
     public class ComprobanteViewModel
     {
         public Venta Venta { get; set; } = null!;
@@ -84,7 +78,7 @@ namespace WebOmnicell.Models
         public bool EnvioFallido { get; set; }
     }
 
-    /// <summary>Una línea impresa del comprobante.</summary>
+    // Una línea impresa del comprobante.
     public class ComprobanteLinea
     {
         public string Sku { get; set; } = string.Empty;

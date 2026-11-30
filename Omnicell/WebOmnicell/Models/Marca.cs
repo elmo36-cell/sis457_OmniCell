@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Marca del script ddl_dml_labomnicell.sql.
-    /// </summary>
+    // Tabla Marca del script ddl_dml_labomnicell.sql.
     [Table("Marca")]
     public class Marca
     {

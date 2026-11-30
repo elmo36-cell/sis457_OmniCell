@@ -1,10 +1,6 @@
 namespace WebOmnicell.Seguridad
 {
-    /// <summary>
-    /// Reglas de acceso por rol, iguales a las del escritorio (FrmMenuVendedor):
-    /// el Administrador ve todo y el Vendedor solo ventas de su sucursal y clientes.
-    /// Los id coinciden con la tabla Rol del script.
-    /// </summary>
+    // Reglas de acceso por rol, iguales a las del escritorio (FrmMenuVendedor).
     public static class Acceso
     {
         public const int Administrador = 1;

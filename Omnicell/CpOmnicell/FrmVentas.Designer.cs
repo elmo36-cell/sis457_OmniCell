@@ -144,7 +144,7 @@
             this.gbxDatosVentas.Controls.Add(this.lblIdEmpleado);
             this.gbxDatosVentas.Controls.Add(this.lblidCliente);
             this.gbxDatosVentas.Controls.Add(this.gbxEfectivo);
-            this.gbxDatosVentas.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.gbxDatosVentas.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.gbxDatosVentas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.gbxDatosVentas.Location = new System.Drawing.Point(5, 108);
             this.gbxDatosVentas.Name = "gbxDatosVentas";
@@ -221,7 +221,6 @@
             // 
             this.lblTelefono.AutoSize = true;
             this.lblTelefono.BackColor = System.Drawing.Color.Transparent;
-            this.lblTelefono.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTelefono.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblTelefono.Location = new System.Drawing.Point(780, 104);
             this.lblTelefono.Name = "lblTelefono";
@@ -263,7 +262,7 @@
             this.dgvListaProductos.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -273,7 +272,7 @@
             this.dgvListaProductos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             dataGridViewCellStyle3.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
@@ -311,7 +310,6 @@
             // lblEmpleado
             // 
             this.lblEmpleado.BackColor = System.Drawing.Color.Transparent;
-            this.lblEmpleado.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblEmpleado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblEmpleado.Image = ((System.Drawing.Image)(resources.GetObject("lblEmpleado.Image")));
             this.lblEmpleado.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -325,7 +323,6 @@
             // lblPago
             // 
             this.lblPago.BackColor = System.Drawing.Color.Transparent;
-            this.lblPago.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblPago.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblPago.Image = ((System.Drawing.Image)(resources.GetObject("lblPago.Image")));
             this.lblPago.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -339,7 +336,6 @@
             // lblClientesT
             // 
             this.lblClientesT.BackColor = System.Drawing.Color.Transparent;
-            this.lblClientesT.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblClientesT.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblClientesT.Image = ((System.Drawing.Image)(resources.GetObject("lblClientesT.Image")));
             this.lblClientesT.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -353,7 +349,6 @@
             // lblProductos
             // 
             this.lblProductos.BackColor = System.Drawing.Color.Transparent;
-            this.lblProductos.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblProductos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblProductos.Image = ((System.Drawing.Image)(resources.GetObject("lblProductos.Image")));
             this.lblProductos.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -385,7 +380,6 @@
             // 
             this.lblCantidad.AutoSize = true;
             this.lblCantidad.BackColor = System.Drawing.Color.Transparent;
-            this.lblCantidad.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblCantidad.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblCantidad.Location = new System.Drawing.Point(16, 184);
             this.lblCantidad.Name = "lblCantidad";
@@ -434,7 +428,6 @@
             // 
             this.lbl.AutoSize = true;
             this.lbl.BackColor = System.Drawing.Color.Transparent;
-            this.lbl.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lbl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lbl.Location = new System.Drawing.Point(780, 246);
             this.lbl.Name = "lbl";
@@ -468,7 +461,6 @@
             // 
             this.lblBuscarPantalla.AutoSize = true;
             this.lblBuscarPantalla.BackColor = System.Drawing.Color.Transparent;
-            this.lblBuscarPantalla.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblBuscarPantalla.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblBuscarPantalla.Location = new System.Drawing.Point(16, 56);
             this.lblBuscarPantalla.Name = "lblBuscarPantalla";
@@ -507,7 +499,6 @@
             // 
             this.lblStock.AutoSize = true;
             this.lblStock.BackColor = System.Drawing.Color.Transparent;
-            this.lblStock.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblStock.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblStock.Location = new System.Drawing.Point(16, 152);
             this.lblStock.Name = "lblStock";
@@ -519,7 +510,6 @@
             // 
             this.lblPrecio.AutoSize = true;
             this.lblPrecio.BackColor = System.Drawing.Color.Transparent;
-            this.lblPrecio.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblPrecio.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblPrecio.Location = new System.Drawing.Point(216, 152);
             this.lblPrecio.Name = "lblPrecio";
@@ -531,7 +521,6 @@
             // 
             this.lblModelo.AutoSize = true;
             this.lblModelo.BackColor = System.Drawing.Color.Transparent;
-            this.lblModelo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblModelo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblModelo.Location = new System.Drawing.Point(280, 120);
             this.lblModelo.Name = "lblModelo";
@@ -543,7 +532,6 @@
             // 
             this.lblMarca.AutoSize = true;
             this.lblMarca.BackColor = System.Drawing.Color.Transparent;
-            this.lblMarca.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblMarca.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblMarca.Location = new System.Drawing.Point(16, 120);
             this.lblMarca.Name = "lblMarca";
@@ -555,7 +543,6 @@
             // 
             this.lblPantallas.AutoSize = true;
             this.lblPantallas.BackColor = System.Drawing.Color.Transparent;
-            this.lblPantallas.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblPantallas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblPantallas.Location = new System.Drawing.Point(16, 88);
             this.lblPantallas.Name = "lblPantallas";
@@ -596,7 +583,6 @@
             // 
             this.lblTotal.AutoSize = true;
             this.lblTotal.BackColor = System.Drawing.Color.Transparent;
-            this.lblTotal.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTotal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblTotal.Location = new System.Drawing.Point(780, 460);
             this.lblTotal.Name = "lblTotal";
@@ -608,7 +594,6 @@
             // 
             this.lblTipoPago.AutoSize = true;
             this.lblTipoPago.BackColor = System.Drawing.Color.Transparent;
-            this.lblTipoPago.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTipoPago.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblTipoPago.Location = new System.Drawing.Point(780, 332);
             this.lblTipoPago.Name = "lblTipoPago";
@@ -620,7 +605,6 @@
             // 
             this.lblFecha.AutoSize = true;
             this.lblFecha.BackColor = System.Drawing.Color.Transparent;
-            this.lblFecha.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblFecha.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblFecha.Location = new System.Drawing.Point(780, 276);
             this.lblFecha.Name = "lblFecha";
@@ -632,7 +616,6 @@
             // 
             this.lblCiNit.AutoSize = true;
             this.lblCiNit.BackColor = System.Drawing.Color.Transparent;
-            this.lblCiNit.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblCiNit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblCiNit.Location = new System.Drawing.Point(780, 44);
             this.lblCiNit.Name = "lblCiNit";
@@ -656,7 +639,6 @@
             // 
             this.lblIdEmpleado.AutoSize = true;
             this.lblIdEmpleado.BackColor = System.Drawing.Color.Transparent;
-            this.lblIdEmpleado.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblIdEmpleado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblIdEmpleado.Location = new System.Drawing.Point(780, 216);
             this.lblIdEmpleado.Name = "lblIdEmpleado";
@@ -668,7 +650,6 @@
             // 
             this.lblidCliente.AutoSize = true;
             this.lblidCliente.BackColor = System.Drawing.Color.Transparent;
-            this.lblidCliente.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblidCliente.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblidCliente.Location = new System.Drawing.Point(780, 74);
             this.lblidCliente.Name = "lblidCliente";
@@ -683,7 +664,7 @@
             this.gbxEfectivo.Controls.Add(this.txtCambio);
             this.gbxEfectivo.Controls.Add(this.lblRecibido);
             this.gbxEfectivo.Controls.Add(this.lblCambio);
-            this.gbxEfectivo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.gbxEfectivo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.gbxEfectivo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.gbxEfectivo.Location = new System.Drawing.Point(780, 362);
             this.gbxEfectivo.Name = "gbxEfectivo";
@@ -719,7 +700,6 @@
             // 
             this.lblRecibido.AutoSize = true;
             this.lblRecibido.BackColor = System.Drawing.Color.Transparent;
-            this.lblRecibido.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblRecibido.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblRecibido.Location = new System.Drawing.Point(16, 30);
             this.lblRecibido.Name = "lblRecibido";
@@ -731,7 +711,6 @@
             // 
             this.lblCambio.AutoSize = true;
             this.lblCambio.BackColor = System.Drawing.Color.Transparent;
-            this.lblCambio.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblCambio.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(156)))));
             this.lblCambio.Location = new System.Drawing.Point(16, 58);
             this.lblCambio.Name = "lblCambio";

@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos que envía el formulario de inicio de sesión.
-    /// </summary>
+    // Datos que envía el formulario de inicio de sesión.
     public class LoginViewModel
     {
         [Required(ErrorMessage = "Ingrese su nombre de usuario.")]

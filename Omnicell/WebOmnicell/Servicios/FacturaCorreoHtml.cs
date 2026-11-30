@@ -3,11 +3,7 @@ using WebOmnicell.Models;
 
 namespace WebOmnicell.Servicios
 {
-    /// <summary>
-    /// HTML de la factura que se manda por correo. Un solo formato para el pedido
-    /// de la web y para la ficha de venta: cambiar la factura es cambiar este archivo.
-    /// La tabla es simple a propósito, para que se vea en cualquier cliente de correo.
-    /// </summary>
+    // HTML de la factura que se manda por correo.
     public static class FacturaCorreoHtml
     {
         public static string Generar(FacturaCorreo factura)

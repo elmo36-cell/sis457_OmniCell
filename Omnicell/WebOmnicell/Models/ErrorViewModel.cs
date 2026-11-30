@@ -1,8 +1,6 @@
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos que muestra la pantalla de error.
-    /// </summary>
+    // Datos que muestra la pantalla de error.
     public class ErrorViewModel
     {
         public string? IdSolicitud { get; set; }

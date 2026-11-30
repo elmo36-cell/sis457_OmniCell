@@ -1,6 +1,6 @@
 namespace WebOmnicell.Models
 {
-    /// <summary>Una línea de la factura enviada por correo.</summary>
+    // Una línea de la factura enviada por correo.
     public class FacturaCorreoLinea
     {
         public string Sku { get; set; } = string.Empty;
@@ -10,11 +10,7 @@ namespace WebOmnicell.Models
         public decimal Subtotal { get; set; }
     }
 
-    /// <summary>
-    /// Datos de una venta tal como salen en la factura del correo. Lo llenan la
-    /// compra en línea (CarritoController) y la ficha de venta (TablasController);
-    /// el formato vive en un solo lugar: Servicios/FacturaCorreoHtml.
-    /// </summary>
+    // Datos de una venta tal como salen en la factura del correo.
     public class FacturaCorreo
     {
         public int Id { get; set; }

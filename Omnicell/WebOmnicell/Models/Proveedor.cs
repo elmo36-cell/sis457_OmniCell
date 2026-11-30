@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Proveedor del script ddl_dml_labomnicell.sql.
-    /// </summary>
+    // Tabla Proveedor del script ddl_dml_labomnicell.sql.
     [Table("Proveedor")]
     public class Proveedor
     {

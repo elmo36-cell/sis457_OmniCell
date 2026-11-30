@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos del formulario web de proveedores. La razón social es obligatoria y
-    /// única, igual que en ProveedorCln del escritorio.
-    /// </summary>
+    // Datos del formulario web de proveedores.
     public class ProveedorFormViewModel
     {
         public int? Id { get; set; }

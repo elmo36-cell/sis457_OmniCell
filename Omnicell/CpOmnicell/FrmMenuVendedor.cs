@@ -746,7 +746,6 @@ namespace CpOmnicell
                 GrillasOmnicell.Titulo(dgvListaPantallas, "sku", "SKU");
                 GrillasOmnicell.Titulo(dgvListaPantallas, "descripcion", "Descripción");
                 GrillasOmnicell.Titulo(dgvListaPantallas, "calidad", "Calidad");
-                GrillasOmnicell.Titulo(dgvListaPantallas, "tecnologia", "Tecnología");
                 GrillasOmnicell.Titulo(dgvListaPantallas, "precioVenta", "Precio de Venta", Formatos.Monto);
                 GrillasOmnicell.Titulo(dgvListaPantallas, "stockTotal", "Stock Total", Formatos.Monto);
 

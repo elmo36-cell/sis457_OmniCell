@@ -79,31 +79,15 @@
                     <div class="form-field">
                         <label asp-for="Calidad">Calidad</label>
 
-                        <input asp-for="Calidad" list="calidades" maxlength="20" autocomplete="off" />
-
-                        <datalist id="calidades">
+                        <select asp-for="Calidad">
+                            <option value="">Seleccione una calidad</option>
                             @foreach (string valor in Model.Calidades)
                             {
-                                <option value="@valor"></option>
+                                <option value="@valor">@valor</option>
                             }
-                        </datalist>
+                        </select>
 
                         <span asp-validation-for="Calidad" class="validation-message"></span>
-                    </div>
-
-                    <div class="form-field">
-                        <label asp-for="Tecnologia">Tecnología</label>
-
-                        <input asp-for="Tecnologia" list="tecnologias" maxlength="20" autocomplete="off" />
-
-                        <datalist id="tecnologias">
-                            @foreach (string valor in Model.Tecnologias)
-                            {
-                                <option value="@valor"></option>
-                            }
-                        </datalist>
-
-                        <span asp-validation-for="Tecnologia" class="validation-message"></span>
                     </div>
 
                     <div class="form-field">

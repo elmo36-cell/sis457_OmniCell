@@ -1996,7 +1996,6 @@ D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinDev9\runtimes\win-arm
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinDev9\runtimes\win-x64\native\msalruntime.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinDev9\runtimes\win-x86\native\msalruntime_x86.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinDev9\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\tzmy1y38gb-{0}-hft5odmhqu-hft5odmhqu.gz
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbin10\appsettings.Development.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbin10\appsettings.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbin10\WebOmnicell.staticwebassets.runtime.json
@@ -3581,7 +3580,6 @@ D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS\runtimes\win-arm64\
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS\runtimes\win-x64\native\msalruntime.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS\runtimes\win-x86\native\msalruntime_x86.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\6bi2zircax-{0}-m3ed6xuxpk-m3ed6xuxpk.gz
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS2\appsettings.Development.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS2\appsettings.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS2\WebOmnicell.staticwebassets.runtime.json
@@ -4014,3 +4012,15 @@ D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS4\runtimes\win-arm64
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS4\runtimes\win-x64\native\msalruntime.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS4\runtimes\win-x86\native\msalruntime_x86.dll
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\checkbinS4\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\appsettings.Development.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\appsettings.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.staticwebassets.runtime.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.staticwebassets.endpoints.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.exe
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.deps.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.runtimeconfig.json
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.dll
+D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.pdb
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\tzmy1y38gb-{0}-p7t9r83q36-p7t9r83q36.gz
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\6bi2zircax-{0}-kz1ugodolg-kz1ugodolg.gz
+D:\SIS457\sis457_Omnicell\Omnicell\WebOmnicell\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

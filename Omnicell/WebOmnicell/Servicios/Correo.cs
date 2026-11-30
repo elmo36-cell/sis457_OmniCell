@@ -3,12 +3,7 @@ using System.Net.Mail;
 
 namespace WebOmnicell.Servicios
 {
-    /// <summary>
-    /// Envío del comprobante por correo. Se configura en appsettings con la
-    /// sección "Correo" (Host, Puerto, Usuario, Clave, Remitente, Habilitado).
-    /// Mientras no esté habilitado, el pedido se registra igual y el comprobante
-    /// queda disponible en la web.
-    /// </summary>
+    // Envío del comprobante por correo.
     public class CorreoServicio
     {
         private readonly IConfiguration _config;
@@ -25,11 +20,7 @@ namespace WebOmnicell.Servicios
             !string.IsNullOrWhiteSpace(_config["Correo:Host"]) &&
             !string.IsNullOrWhiteSpace(_config["Correo:Remitente"]);
 
-        /// <summary>
-        /// Manda el comprobante en HTML. Devuelve false si el correo no está
-        /// configurado o si el servidor rechazó el envío; el pedido ya está
-        /// guardado, así que nunca se revierte por un fallo de correo.
-        /// </summary>
+        // Manda el comprobante en HTML.
         public bool Enviar(string destino, string asunto, string html)
         {
             if (!Habilitado || string.IsNullOrWhiteSpace(destino))

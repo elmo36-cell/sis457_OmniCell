@@ -4,10 +4,7 @@ using System.Text;
 
 namespace WebOmnicell.Seguridad
 {
-    /// <summary>
-    /// Cifra la contraseña con el mismo algoritmo que el escritorio (ClnOmnicell/SeguridadCln.cs),
-    /// para poder compararla con lo que ya está guardado en la tabla Usuario.
-    /// </summary>
+    // Cifra la contraseña con el mismo algoritmo que el escritorio (ClnOmnicell/SeguridadCln.cs).
     public static class Clave
     {
         // Frase y sal fijas, idénticas a las del escritorio.

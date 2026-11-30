@@ -2,11 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos del formulario web de clientes. Reproduce las reglas de ClienteCln del
-    /// escritorio: el CI/NIT es obligatorio y numérico, se exige nombre o razón social
-    /// y el tipo de cliente sale de los que ya existen en la base.
-    /// </summary>
+    // Datos del formulario web de clientes.
     public class ClienteFormViewModel
     {
         public int? Id { get; set; }
@@ -47,9 +43,7 @@ namespace WebOmnicell.Models
         public List<SugerenciaCliente> Sugerencias { get; set; } = new List<SugerenciaCliente>();
     }
 
-    /// <summary>
-    /// Una coincidencia del buscador de clientes.
-    /// </summary>
+    // Una coincidencia del buscador de clientes.
     public class SugerenciaCliente
     {
         public int Id { get; set; }

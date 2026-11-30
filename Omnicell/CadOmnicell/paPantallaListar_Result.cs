@@ -25,7 +25,6 @@ public partial class paPantallaListar_Result
 
     public string calidad { get; set; }
 
-    public string tecnologia { get; set; }
 
     public decimal precioVenta { get; set; }
 

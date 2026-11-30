@@ -74,6 +74,9 @@
     <Compile Include="Inventario.cs">
       <DependentUpon>Modelo.tt</DependentUpon>
     </Compile>
+    <Compile Include="Calidad.cs">
+      <DependentUpon>Modelo.tt</DependentUpon>
+    </Compile>
     <Compile Include="Marca.cs">
       <DependentUpon>Modelo.tt</DependentUpon>
     </Compile>

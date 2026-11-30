@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Tabla Rol del script ddl_dml_labomnicell.sql.
-    /// </summary>
+    // Tabla Rol del script ddl_dml_labomnicell.sql.
     [Table("Rol")]
     public class Rol
     {

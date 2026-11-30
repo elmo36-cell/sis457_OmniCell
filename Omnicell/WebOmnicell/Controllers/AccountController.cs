@@ -5,10 +5,7 @@ using WebOmnicell.Seguridad;
 
 namespace WebOmnicell.Controllers
 {
-    /// <summary>
-    /// Inicio de sesión contra la tabla Usuario. La clave se compara cifrada
-    /// (igual que el escritorio) y solo se acepta el usuario activo.
-    /// </summary>
+    // Inicio de sesión contra la tabla Usuario.
     public class AccountController : Controller
     {
         private readonly LabOmnicellContext _context;

@@ -86,6 +86,13 @@
     <Property Name="fechaRegistro" Type="datetime" Nullable="false" />
     <Property Name="estado" Type="smallint" Nullable="false" />
   </EntityType>
+  <EntityType Name="Calidad">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+    <Property Name="nombre" Type="varchar" MaxLength="30" Nullable="false" />
+  </EntityType>
   <EntityType Name="Marca">
     <Key>
       <PropertyRef Name="id" />
@@ -114,8 +121,7 @@
     <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
     <Property Name="sku" Type="varchar" MaxLength="30" Nullable="false" />
     <Property Name="descripcion" Type="varchar" MaxLength="150" Nullable="false" />
-    <Property Name="calidad" Type="varchar" MaxLength="30" Nullable="false" />
-    <Property Name="tecnologia" Type="varchar" MaxLength="30" Nullable="false" />
+    <Property Name="idCalidad" Type="int" Nullable="false" />
     <Property Name="precioVenta" Type="decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="stockTotal" Type="decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="usuarioRegistro" Type="varchar" MaxLength="50" Nullable="false" />
@@ -431,7 +437,20 @@
   <Function Name="paVentaListar" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
     <Parameter Name="parametro" Type="varchar" Mode="In" />
   </Function>
+  <Association Name="fk_Pantalla_Calidad">
+    <End Role="Calidad" Type="Self.Calidad" Multiplicity="1" />
+    <End Role="Pantalla" Type="Self.Pantalla" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Calidad">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="Pantalla">
+        <PropertyRef Name="idCalidad" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <EntityContainer Name="LabOmnicellModelStoreContainer">
+    <EntitySet Name="Calidad" EntityType="Self.Calidad" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Cliente" EntityType="Self.Cliente" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Compatibilidad" EntityType="Self.Compatibilidad" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Compra" EntityType="Self.Compra" Schema="dbo" store:Type="Tables" />
@@ -447,6 +466,10 @@
     <EntitySet Name="Usuario" EntityType="Self.Usuario" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Venta" EntityType="Self.Venta" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="VentaDetalle" EntityType="Self.VentaDetalle" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="fk_Pantalla_Calidad" Association="Self.fk_Pantalla_Calidad">
+      <End Role="Calidad" EntitySet="Calidad" />
+      <End Role="Pantalla" EntitySet="Pantalla" />
+    </AssociationSet>
     <AssociationSet Name="fk_Compatibilidad_Modelo" Association="Self.fk_Compatibilidad_Modelo">
       <End Role="Modelo" EntitySet="Modelo" />
       <End Role="Compatibilidad" EntitySet="Compatibilidad" />

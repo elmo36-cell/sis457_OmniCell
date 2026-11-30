@@ -2,11 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos del formulario web de usuarios. Reproduce las reglas de UsuarioCln:
-    /// el nombre de usuario no se repite, el rol y el empleado son obligatorios y
-    /// la clave solo se cambia cuando se escribe una nueva.
-    /// </summary>
+    // Datos del formulario web de usuarios.
     public class UsuarioFormViewModel
     {
         public int? Id { get; set; }

@@ -2,11 +2,7 @@ using System.Text.Json;
 
 namespace WebOmnicell.Servicios
 {
-    /// <summary>
-    /// Carrito de compras guardado en la sesión del visitante. No usa la base: solo
-    /// recuerda qué pantalla eligió y cuántas unidades, para mostrarlo en la página
-    /// del carrito y en el contador del encabezado.
-    /// </summary>
+    // Carrito de compras guardado en la sesión del visitante.
     public static class Carrito
     {
         // Clave de la sesión donde viaja el carrito en formato JSON.
@@ -98,9 +94,7 @@ namespace WebOmnicell.Servicios
         }
     }
 
-    /// <summary>
-    /// Una línea del carrito: la pantalla elegida y cuántas unidades.
-    /// </summary>
+    // Una línea del carrito: la pantalla elegida y cuántas unidades.
     public class LineaCarrito
     {
         public int IdPantalla { get; set; }

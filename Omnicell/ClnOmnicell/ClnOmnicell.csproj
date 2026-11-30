@@ -55,6 +55,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ClienteCln.cs" />
+    <Compile Include="CatalogoCln.cs" />
     <Compile Include="CompatibilidadCln.cs" />
     <Compile Include="CompraCln.cs" />
     <Compile Include="CompraDetalleCln.cs" />

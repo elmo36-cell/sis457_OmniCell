@@ -6,12 +6,7 @@ using WebOmnicell.Servicios;
 
 namespace WebOmnicell.Controllers
 {
-    /// <summary>
-    /// Carrito de compras y compra en línea. El carrito vive en la sesión del
-    /// visitante; al confirmar se registra la venta con el mismo criterio que el
-    /// escritorio (VentaCln.registrarVenta): se valida el stock de la sucursal,
-    /// se descuenta y todo se guarda en una sola transacción.
-    /// </summary>
+    // Carrito de compras y compra en línea.
     public class CarritoController : Controller
     {
         // Formas de pago que acepta la web (Venta.tipoPago es texto libre en la base).
@@ -60,8 +55,32 @@ namespace WebOmnicell.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Cambiar(int id, int cantidad)
         {
+            // La página del carrito manda la cantidad en segundo plano y espera los
+            // totales ya recalculados; el formulario normal sigue funcionando sin JS.
+            bool enSegundoPlano = Request.Headers["X-Requested-With"].ToString() == "XMLHttpRequest";
+
+            // Una cantidad vacía o ilegible no debe vaciar la línea: se rechaza.
+            if (!ModelState.IsValid)
+            {
+                return enSegundoPlano ? BadRequest() : RedirectToAction(nameof(Index));
+            }
+
             Carrito.Cambiar(HttpContext.Session, id, cantidad);
-            return RedirectToAction(nameof(Index));
+
+            if (!enSegundoPlano)
+                return RedirectToAction(nameof(Index));
+
+            var carrito = ArmarCarrito();
+            var linea = carrito.Lineas.FirstOrDefault(x => x.Pantalla.id == id);
+
+            return Json(new
+            {
+                cantidad = linea?.Cantidad ?? 0,
+                subtotal = linea?.Subtotal ?? 0m,
+                total = carrito.Total,
+                unidades = carrito.Unidades,
+                productos = carrito.Lineas.Count
+            });
         }
 
         [HttpPost]
@@ -320,13 +339,14 @@ namespace WebOmnicell.Controllers
 
             modelo.Lineas = (from d in _context.VentaDetalle
                              join p in _context.Pantalla on d.idPantalla equals p.id
+                             join c in _context.Calidad on p.idCalidad equals c.id
                              where d.idVenta == id && d.estado == 1
                              orderby d.id
                              select new ComprobanteLinea
                              {
                                  Sku = p.sku,
                                  Descripcion = p.descripcion,
-                                 Calidad = p.calidad,
+                                 Calidad = c.nombre,
                                  Cantidad = d.cantidad,
                                  PrecioUnitario = d.precioUnitario
                              }).ToList();
@@ -344,6 +364,7 @@ namespace WebOmnicell.Controllers
             var ids = lineas.Select(x => x.IdPantalla).ToList();
 
             var pantallas = _context.Pantalla
+                .Include(x => x.Calidad)
                 .Where(x => ids.Contains(x.id) && x.estado == 1)
                 .ToDictionary(x => x.id);
 
@@ -358,7 +379,7 @@ namespace WebOmnicell.Controllers
                 {
                     Pantalla = pantalla,
                     Cantidad = linea.Cantidad,
-                    Imagen = Imagenes.RutaPantalla(_entorno, pantalla.sku, pantalla.calidad)
+                    Imagen = Imagenes.RutaPantalla(_entorno, pantalla.sku, pantalla.Calidad?.nombre ?? string.Empty)
                 });
             }
 

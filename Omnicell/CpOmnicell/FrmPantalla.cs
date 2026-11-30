@@ -30,6 +30,7 @@ namespace CpOmnicell
         {
             configurarLimites();
             cargarMarcas();
+            cargarCatalogos();
 
             if (idPantalla.HasValue)
             {
@@ -65,14 +66,21 @@ namespace CpOmnicell
             cbxMarca.AutoCompleteSource = AutoCompleteSource.ListItems;
         }
 
+        // Calidad y tecnología son catálogos: se eligen de la lista, no se escriben.
+        private void cargarCatalogos()
+        {
+            cbxCalidad.DataSource = CatalogoCln.calidades();
+
+            cbxCalidad.SelectedIndex = -1;
+        }
+
         private void cargarPantalla()
         {
             var pantalla = PantallaCln.obtenerUno(idPantalla.Value);
 
             txtSku.Text = pantalla.sku;
-            txtCalidad.Text = pantalla.calidad;
+            cbxCalidad.SelectedItem = pantalla.CalidadCatalogo?.nombre;
             txtDescripcion.Text = pantalla.descripcion;
-            txtTecnologia.Text = pantalla.tecnologia;
             nudPrecioVenta.Value = pantalla.precioVenta;
             nudStockTotal.Value = pantalla.stockTotal;
         }
@@ -81,8 +89,7 @@ namespace CpOmnicell
         {
             txtSku.Clear();
             txtDescripcion.Clear();
-            txtCalidad.Clear();
-            txtTecnologia.Clear();
+            cbxCalidad.SelectedIndex = -1;
 
             nudPrecioVenta.Value = 0;
             nudStockTotal.Value = 0;
@@ -102,11 +109,9 @@ namespace CpOmnicell
             if (!Util.Requerido(txtDescripcion, "Ingrese la descripción de la pantalla."))
                 return;
 
-            if (!Util.Requerido(txtCalidad, "Ingrese la calidad de la pantalla."))
+            if (!Util.Requerido(cbxCalidad, "Seleccione la calidad de la pantalla."))
                 return;
 
-            if (!Util.Requerido(txtTecnologia, "Ingrese la tecnología de la pantalla."))
-                return;
 
             if (!Util.Requerido(cbxMarca, "Seleccione o escriba una marca."))
                 return;
@@ -127,8 +132,7 @@ namespace CpOmnicell
                 {
                     sku = txtSku.Text.Trim(),
                     descripcion = txtDescripcion.Text.Trim(),
-                    calidad = txtCalidad.Text.Trim(),
-                    tecnologia = txtTecnologia.Text.Trim(),
+                    idCalidad = CatalogoCln.idCalidad(cbxCalidad.Text.Trim()),
                     precioVenta = nudPrecioVenta.Value,
                     stockTotal = 0,
                     usuarioRegistro = SesionCln.NombreUsuario

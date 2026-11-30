@@ -1,9 +1,6 @@
 namespace WebOmnicell.Models
 {
-    /// <summary>
-    /// Datos que necesitan las vistas de listado: columnas, filas ya formateadas
-    /// y la información de paginación (13 filas por página).
-    /// </summary>
+    // Datos de los listados: columnas, filas y paginación.
     public class TablaViewModel
     {
         public string Titulo { get; set; } = string.Empty;
@@ -25,6 +22,10 @@ namespace WebOmnicell.Models
         public string? AccionEliminar { get; set; }
         public string? AccionDetalle { get; set; }
         public string? TextoNuevo { get; set; }
+
+        // Acción del botón para crear un registro. Los listados que solo abren una
+        // ficha (Ventas y Compras) la usan sin mostrar el botón de editar por fila.
+        public string? AccionNuevo { get; set; }
         public List<int> Ids { get; set; } = new List<int>();
 
         // Filas marcadas con alerta (en Inventario: stockActual <= stockMinimo).
@@ -43,10 +44,7 @@ namespace WebOmnicell.Models
         public bool ModoTarjetas => Tarjetas.Count > 0;
     }
 
-    /// <summary>
-    /// Un registro mostrado como tarjeta: título, descripción corta, datos
-    /// secundarios con su icono, una etiqueta y las acciones del módulo.
-    /// </summary>
+    // Un registro mostrado como tarjeta: título, datos y acciones.
     public class TarjetaItem
     {
         public int Id { get; set; }
@@ -57,7 +55,7 @@ namespace WebOmnicell.Models
         public string? Etiqueta { get; set; }
     }
 
-    /// <summary>Línea de dato secundario de una tarjeta (icono + texto).</summary>
+    // Línea de dato secundario de una tarjeta (icono + texto).
     public class DatoTarjeta
     {
         public string Icono { get; set; } = "bi-dot";
