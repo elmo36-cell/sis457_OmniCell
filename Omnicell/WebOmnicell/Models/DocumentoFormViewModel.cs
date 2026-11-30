@@ -31,6 +31,7 @@ namespace WebOmnicell.Models
     // Formulario de una venta nueva (cabecera + carrito).
     public class VentaFormViewModel
     {
+        // Opcional: si no se elige cliente, la venta queda a nombre de "Consumidor Final".
         [Display(Name = "Cliente")]
         public int? IdCliente { get; set; }
 

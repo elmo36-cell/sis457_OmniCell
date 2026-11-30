@@ -67,7 +67,7 @@
                 <div class="form-grid">
 
                     <div class="form-field">
-                        <label asp-for="IdCliente">Cliente</label>
+                        <label asp-for="IdCliente">Cliente (opcional)</label>
 
                         <!-- UN SOLO CAMPO: se escribe para buscar y, al elegir, el
                              propio campo se llena con el cliente. -->
@@ -89,7 +89,7 @@
                             </button>
 
                             <select asp-for="IdCliente" id="cliente" class="combo-valor">
-                                <option value="">— Seleccione un cliente —</option>
+                                <option value="">— Consumidor Final (sin cliente) —</option>
 
                                 @foreach (Cliente cliente in Model.Clientes)
                                 {
@@ -104,6 +104,11 @@
                         </div>
 
                         <span asp-validation-for="IdCliente" class="validation-message"></span>
+
+                        <p class="detail-note">
+                            Si no eliges un cliente, la venta se registra a nombre de
+                            «Consumidor Final». Escribe para buscar por nombre o CI/NIT.
+                        </p>
                     </div>
 
                     <div class="form-field">

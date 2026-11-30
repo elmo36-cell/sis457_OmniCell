@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\SIS457\\sis457_OmniCell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj": {}
+    "D:\\SIS457\\sis457_Omnicell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj": {}
   },
   "projects": {
-    "D:\\SIS457\\sis457_OmniCell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj": {
+    "D:\\SIS457\\sis457_Omnicell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\SIS457\\sis457_OmniCell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj",
+        "projectUniqueName": "D:\\SIS457\\sis457_Omnicell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj",
         "projectName": "WebOmnicell",
-        "projectPath": "D:\\SIS457\\sis457_OmniCell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj",
+        "projectPath": "D:\\SIS457\\sis457_Omnicell\\Omnicell\\WebOmnicell\\WebOmnicell.csproj",
         "packagesPath": "C:\\Users\\ASUS\\.nuget\\packages\\",
-        "outputPath": "D:\\SIS457\\sis457_OmniCell\\Omnicell\\WebOmnicell\\obj\\",
+        "outputPath": "D:\\SIS457\\sis457_Omnicell\\Omnicell\\WebOmnicell\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

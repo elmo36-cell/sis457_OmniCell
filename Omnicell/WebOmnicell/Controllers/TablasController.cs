@@ -115,6 +115,9 @@ namespace WebOmnicell.Controllers
         // Tipos de pago que acepta el panel (Venta.tipoPago es texto libre en la base).
         private static readonly string[] TiposPagoVenta = { "Efectivo", "QR", "Transferencia", "Tarjeta" };
 
+        // Cliente genérico con el que se registra la venta cuando no se elige uno.
+        private const string TipoClienteContado = "Consumidor Final";
+
         // Formulario para registrar una venta desde el panel, igual que FrmVentas:
         // el vendedor y la sucursal salen de la sesión.
         [HttpGet]
@@ -156,10 +159,28 @@ namespace WebOmnicell.Controllers
                 .Where(x => x.IdPantalla > 0 && x.Cantidad > 0)
                 .ToList();
 
-            if (!modelo.IdCliente.HasValue ||
-                !_context.Cliente.Any(x => x.id == modelo.IdCliente.Value && x.estado == 1))
+            // El cliente no es obligatorio: sin cliente la venta se registra a nombre de
+            // "Consumidor Final", que ya existe en la base (CI/NIT 0).
+            Cliente? cliente = null;
+
+            if (modelo.IdCliente.HasValue)
             {
-                ModelState.AddModelError(nameof(modelo.IdCliente), "Seleccione un cliente.");
+                cliente = _context.Cliente
+                    .FirstOrDefault(x => x.id == modelo.IdCliente.Value && x.estado == 1);
+
+                if (cliente == null)
+                    ModelState.AddModelError(nameof(modelo.IdCliente), "El cliente elegido ya no está disponible.");
+            }
+            else
+            {
+                cliente = _context.Cliente
+                    .Where(x => x.estado == 1 && x.tipoCliente == TipoClienteContado)
+                    .OrderBy(x => x.id)
+                    .FirstOrDefault();
+
+                if (cliente == null)
+                    ModelState.AddModelError(nameof(modelo.IdCliente),
+                        "No existe el cliente «" + TipoClienteContado + "». Elige un cliente o regístralo.");
             }
 
             if (string.IsNullOrWhiteSpace(modelo.TipoPago) || !TiposPagoVenta.Contains(modelo.TipoPago))
@@ -257,10 +278,11 @@ namespace WebOmnicell.Controllers
             {
                 var venta = new Venta
                 {
-                    idCliente = modelo.IdCliente!.Value,
+                    idCliente = cliente!.id,
                     idEmpleado = empleado.id,
                     idSucursal = empleado.idSucursal,
-                    fechaVenta = ahora,
+                    // fechaVenta es DATE: se manda ya recortada, sin depender del recorte de SQL Server.
+                    fechaVenta = ahora.Date,
                     tipoPago = modelo.TipoPago,
                     montoTotal = lineas.Sum(x => x.subtotal),
                     usuarioRegistro = usuario,
@@ -579,7 +601,8 @@ namespace WebOmnicell.Controllers
                 {
                     idProveedor = modelo.IdProveedor!.Value,
                     idEmpleado = empleado.id,
-                    fechaCompra = ahora,
+                    // fechaCompra es DATE: se manda ya recortada, sin depender del recorte de SQL Server.
+                    fechaCompra = ahora.Date,
                     factura = modelo.Factura,
                     costoTotal = lineas.Sum(x => x.subtotal),
                     usuarioRegistro = usuario,

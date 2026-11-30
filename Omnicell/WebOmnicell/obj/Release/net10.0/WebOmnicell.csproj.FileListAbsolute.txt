@@ -235,7 +235,6 @@ E:\CuartoSemestro2026\SIS 457 - 2026\sis457_OmniCell\Omnicell\WebOmnicell\obj\Re
 E:\CuartoSemestro2026\SIS 457 - 2026\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\ref\WebOmnicell.dll
 E:\CuartoSemestro2026\SIS 457 - 2026\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\6bi2zircax-{0}-msztptajak-msztptajak.gz
 E:\CuartoSemestro2026\SIS 457 - 2026\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\z53uxcnbo2-{0}-44otflcxe8-44otflcxe8.gz
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\bin\Release\net10.0\appsettings.Development.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\bin\Release\net10.0\appsettings.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\bin\Release\net10.0\WebOmnicell.staticwebassets.runtime.json
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\bin\Release\net10.0\WebOmnicell.staticwebassets.endpoints.json
@@ -469,5 +468,6 @@ D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\refint\WebOmn
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\WebOmnicell.pdb
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\WebOmnicell.genruntimeconfig.cache
 D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\ref\WebOmnicell.dll
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\6bi2zircax-{0}-kz1ugodolg-kz1ugodolg.gz
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\tzmy1y38gb-{0}-p7t9r83q36-p7t9r83q36.gz
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\bin\Release\net10.0\appsettings.Production.json
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\6bi2zircax-{0}-8j35blcjr8-8j35blcjr8.gz
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Release\net10.0\compressed\tzmy1y38gb-{0}-y11mr29dj1-y11mr29dj1.gz
