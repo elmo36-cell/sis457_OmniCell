@@ -98,6 +98,13 @@
           <Property Name="id" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
           <Property Name="nombre" Type="varchar" MaxLength="30" Nullable="false" />
         </EntityType>
+        <EntityType Name="Tecnologia">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+          <Property Name="nombre" Type="varchar" MaxLength="30" Nullable="false" />
+        </EntityType>
         <EntityType Name="Marca">
           <Key>
             <PropertyRef Name="id" />
@@ -127,6 +134,7 @@
           <Property Name="sku" Type="varchar" MaxLength="30" Nullable="false" />
           <Property Name="descripcion" Type="varchar" MaxLength="150" Nullable="false" />
           <Property Name="idCalidad" Type="int" Nullable="false" />
+          <Property Name="idTecnologia" Type="int" Nullable="true" />
           <Property Name="precioVenta" Type="decimal" Precision="10" Scale="2" Nullable="false" />
           <Property Name="stockTotal" Type="decimal" Precision="10" Scale="2" Nullable="false" />
           <Property Name="usuarioRegistro" Type="varchar" MaxLength="50" Nullable="false" />
@@ -454,8 +462,21 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="fk_Pantalla_Tecnologia">
+          <End Role="Tecnologia" Type="Self.Tecnologia" Multiplicity="0..1" />
+          <End Role="Pantalla" Type="Self.Pantalla" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Tecnologia">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Pantalla">
+              <PropertyRef Name="idTecnologia" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="LabOmnicellModelStoreContainer">
           <EntitySet Name="Calidad" EntityType="Self.Calidad" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Tecnologia" EntityType="Self.Tecnologia" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Cliente" EntityType="Self.Cliente" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Compatibilidad" EntityType="Self.Compatibilidad" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Compra" EntityType="Self.Compra" Schema="dbo" store:Type="Tables" />
@@ -473,6 +494,10 @@
           <EntitySet Name="VentaDetalle" EntityType="Self.VentaDetalle" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="fk_Pantalla_Calidad" Association="Self.fk_Pantalla_Calidad">
             <End Role="Calidad" EntitySet="Calidad" />
+            <End Role="Pantalla" EntitySet="Pantalla" />
+          </AssociationSet>
+          <AssociationSet Name="fk_Pantalla_Tecnologia" Association="Self.fk_Pantalla_Tecnologia">
+            <End Role="Tecnologia" EntitySet="Tecnologia" />
             <End Role="Pantalla" EntitySet="Pantalla" />
           </AssociationSet>
           <AssociationSet Name="fk_Compatibilidad_Modelo" Association="Self.fk_Compatibilidad_Modelo">
@@ -657,6 +682,14 @@
           <Property Name="nombre" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
           <NavigationProperty Name="Pantalla" Relationship="Self.fk_Pantalla_Calidad" FromRole="Calidad" ToRole="Pantalla" />
         </EntityType>
+        <EntityType Name="Tecnologia">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="nombre" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="Pantalla" Relationship="Self.fk_Pantalla_Tecnologia" FromRole="Tecnologia" ToRole="Pantalla" />
+        </EntityType>
         <EntityType Name="Marca">
           <Key>
             <PropertyRef Name="id" />
@@ -689,6 +722,7 @@
           <Property Name="sku" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="descripcion" Type="String" MaxLength="150" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="idCalidad" Type="Int32" Nullable="false" />
+          <Property Name="idTecnologia" Type="Int32" Nullable="true" />
           <Property Name="precioVenta" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
           <Property Name="stockTotal" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
           <Property Name="usuarioRegistro" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
@@ -699,6 +733,7 @@
           <NavigationProperty Name="Inventario" Relationship="Self.fk_Inventario_Pantalla" FromRole="Pantalla" ToRole="Inventario" />
           <NavigationProperty Name="VentaDetalle" Relationship="Self.fk_VentaDetalle_Pantalla" FromRole="Pantalla" ToRole="VentaDetalle" />
           <NavigationProperty Name="CalidadCatalogo" Relationship="Self.fk_Pantalla_Calidad" FromRole="Pantalla" ToRole="Calidad" />
+          <NavigationProperty Name="Tecnologia" Relationship="Self.fk_Pantalla_Tecnologia" FromRole="Pantalla" ToRole="Tecnologia" />
         </EntityType>
         <EntityType Name="Proveedor">
           <Key>
@@ -1009,8 +1044,21 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="fk_Pantalla_Tecnologia">
+          <End Role="Tecnologia" Type="Self.Tecnologia" Multiplicity="0..1" />
+          <End Role="Pantalla" Type="Self.Pantalla" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Tecnologia">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="Pantalla">
+              <PropertyRef Name="idTecnologia" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="LabOmnicellEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Calidad" EntityType="Self.Calidad" />
+          <EntitySet Name="Tecnologia" EntityType="Self.Tecnologia" />
           <EntitySet Name="Cliente" EntityType="Self.Cliente" />
           <EntitySet Name="Compatibilidad" EntityType="Self.Compatibilidad" />
           <EntitySet Name="Compra" EntityType="Self.Compra" />
@@ -1028,6 +1076,10 @@
           <EntitySet Name="VentaDetalle" EntityType="Self.VentaDetalle" />
           <AssociationSet Name="fk_Pantalla_Calidad" Association="Self.fk_Pantalla_Calidad">
             <End Role="Calidad" EntitySet="Calidad" />
+            <End Role="Pantalla" EntitySet="Pantalla" />
+          </AssociationSet>
+          <AssociationSet Name="fk_Pantalla_Tecnologia" Association="Self.fk_Pantalla_Tecnologia">
+            <End Role="Tecnologia" EntitySet="Tecnologia" />
             <End Role="Pantalla" EntitySet="Pantalla" />
           </AssociationSet>
           <AssociationSet Name="fk_Venta_Cliente" Association="Self.fk_Venta_Cliente">
@@ -1301,6 +1353,14 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="Tecnologia">
+            <EntityTypeMapping TypeName="LabOmnicellModel.Tecnologia">
+              <MappingFragment StoreEntitySet="Tecnologia">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="nombre" ColumnName="nombre" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="Marca">
             <EntityTypeMapping TypeName="LabOmnicellModel.Marca">
               <MappingFragment StoreEntitySet="Marca">
@@ -1331,6 +1391,7 @@
                 <ScalarProperty Name="sku" ColumnName="sku" />
                 <ScalarProperty Name="descripcion" ColumnName="descripcion" />
                 <ScalarProperty Name="idCalidad" ColumnName="idCalidad" />
+                <ScalarProperty Name="idTecnologia" ColumnName="idTecnologia" />
                 <ScalarProperty Name="precioVenta" ColumnName="precioVenta" />
                 <ScalarProperty Name="stockTotal" ColumnName="stockTotal" />
                 <ScalarProperty Name="usuarioRegistro" ColumnName="usuarioRegistro" />

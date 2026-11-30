@@ -369,7 +369,9 @@ namespace CpOmnicell
                 int idPantalla = Convert.ToInt32(cbxPantalla.SelectedValue);
                 int idModelo = Convert.ToInt32(cbxModelo.SelectedValue);
 
-                var pantalla = listaPantallas.FirstOrDefault(x => x.id == idPantalla);
+                // Se vuelve a consultar con calidad y tecnología incluidas: la lista del
+                // combo sólo trae los datos básicos y su contexto ya está cerrado.
+                Pantalla pantalla = PantallaCln.obtenerConCompatibilidad(idPantalla);
 
                 if (pantalla == null)
                     throw new Exception("No se encontró la pantalla seleccionada.");

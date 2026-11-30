@@ -12,7 +12,7 @@ namespace WebOmnicell.Servicios
 
             html.Append("<div style=\"font-family:Segoe UI,Arial,sans-serif;color:#0f172a\">");
             html.Append("<h2 style=\"margin:0 0 4px\">OmniCell</h2>");
-            html.Append($"<p style=\"margin:0 0 16px;color:#64748b\">Factura de la venta #{factura.Id} · {factura.Fecha:dd/MM/yyyy HH:mm}</p>");
+            html.Append($"<p style=\"margin:0 0 16px;color:#64748b\">Factura de la venta #{factura.Id} · {factura.Fecha:dd/MM/yyyy}</p>");
             html.Append($"<p style=\"margin:0 0 4px\"><strong>Cliente:</strong> {factura.Cliente}</p>");
             html.Append($"<p style=\"margin:0 0 4px\"><strong>CI/NIT:</strong> {factura.NitCi}</p>");
             html.Append($"<p style=\"margin:0 0 4px\"><strong>Sucursal:</strong> {factura.Sucursal}</p>");

@@ -40,6 +40,8 @@
             this.txtSku = new System.Windows.Forms.TextBox();
             this.txtDescripcion = new System.Windows.Forms.TextBox();
             this.cbxCalidad = new System.Windows.Forms.ComboBox();
+            this.cbxTecnologia = new System.Windows.Forms.ComboBox();
+            this.lblTecnologia = new System.Windows.Forms.Label();
             this.lblStockTotal = new System.Windows.Forms.Label();
             this.btnGuardar = new CpOmnicell.BotonOmnicell();
             this.btnCancelar = new CpOmnicell.BotonOmnicell();
@@ -64,6 +66,8 @@
             this.gbxDatosCliente.Controls.Add(this.txtSku);
             this.gbxDatosCliente.Controls.Add(this.txtDescripcion);
             this.gbxDatosCliente.Controls.Add(this.cbxCalidad);
+            this.gbxDatosCliente.Controls.Add(this.cbxTecnologia);
+            this.gbxDatosCliente.Controls.Add(this.lblTecnologia);
             this.gbxDatosCliente.Controls.Add(this.lblStockTotal);
             this.gbxDatosCliente.Controls.Add(this.btnGuardar);
             this.gbxDatosCliente.Controls.Add(this.btnCancelar);
@@ -161,6 +165,26 @@
             this.cbxCalidad.Name = "cbxCalidad";
             this.cbxCalidad.Size = new System.Drawing.Size(190, 24);
             this.cbxCalidad.TabIndex = 16;
+            // 
+            // cbxTecnologia
+            // 
+            this.cbxTecnologia.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxTecnologia.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this.cbxTecnologia.FormattingEnabled = true;
+            this.cbxTecnologia.Location = new System.Drawing.Point(526, 74);
+            this.cbxTecnologia.Name = "cbxTecnologia";
+            this.cbxTecnologia.Size = new System.Drawing.Size(200, 24);
+            this.cbxTecnologia.TabIndex = 28;
+            // 
+            // lblTecnologia
+            // 
+            this.lblTecnologia.AutoSize = true;
+            this.lblTecnologia.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(41)))), ((int)(((byte)(55)))));
+            this.lblTecnologia.Location = new System.Drawing.Point(386, 77);
+            this.lblTecnologia.Name = "lblTecnologia";
+            this.lblTecnologia.Size = new System.Drawing.Size(72, 15);
+            this.lblTecnologia.TabIndex = 29;
+            this.lblTecnologia.Text = "Tecnología:";
             // 
             // lblStockTotal
             // 
@@ -287,6 +311,8 @@
         private System.Windows.Forms.TextBox txtSku;
         private System.Windows.Forms.TextBox txtDescripcion;
         private System.Windows.Forms.ComboBox cbxCalidad;
+        private System.Windows.Forms.ComboBox cbxTecnologia;
+        private System.Windows.Forms.Label lblTecnologia;
         private System.Windows.Forms.Label lblStockTotal;
         private CpOmnicell.BotonOmnicell btnGuardar;
         private CpOmnicell.BotonOmnicell btnCancelar;

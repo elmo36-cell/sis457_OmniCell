@@ -69,26 +69,39 @@
                     <div class="form-field">
                         <label asp-for="IdCliente">Cliente</label>
 
-                        <!-- BUSCADOR DE CLIENTE: filtra la lista por nombre o CI/NIT -->
-                        <input id="buscar-cliente"
-                               class="campo-buscador"
-                               type="search"
-                               data-filtra="#cliente"
-                               placeholder="Buscar por nombre o CI/NIT"
-                               autocomplete="off"
-                               aria-label="Buscar cliente por nombre o CI/NIT" />
+                        <!-- UN SOLO CAMPO: se escribe para buscar y, al elegir, el
+                             propio campo se llena con el cliente. -->
+                        <div class="combo" data-combo>
+                            <input class="combo-campo"
+                                   type="search"
+                                   placeholder="Buscar por nombre o CI/NIT"
+                                   autocomplete="off"
+                                   role="combobox"
+                                   aria-expanded="false"
+                                   aria-autocomplete="list"
+                                   aria-controls="cliente-lista"
+                                   aria-label="Buscar cliente por nombre o CI/NIT" />
 
-                        <select asp-for="IdCliente" id="cliente">
-                            <option value="">— Seleccione un cliente —</option>
+                            <button type="button" class="combo-limpiar"
+                                    title="Quitar el cliente elegido"
+                                    aria-label="Quitar el cliente elegido" hidden>
+                                <i class="bi bi-x-lg"></i>
+                            </button>
 
-                            @foreach (Cliente cliente in Model.Clientes)
-                            {
-                                string nombre = cliente.razonSocial ??
-                                    ((cliente.nombres + " " + cliente.primerApellido).Trim());
+                            <select asp-for="IdCliente" id="cliente" class="combo-valor">
+                                <option value="">— Seleccione un cliente —</option>
 
-                                <option value="@cliente.id">@nombre · @cliente.nitCi</option>
-                            }
-                        </select>
+                                @foreach (Cliente cliente in Model.Clientes)
+                                {
+                                    string nombre = cliente.razonSocial ??
+                                        ((cliente.nombres + " " + cliente.primerApellido).Trim());
+
+                                    <option value="@cliente.id">@nombre · @cliente.nitCi</option>
+                                }
+                            </select>
+
+                            <ul class="combo-lista" id="cliente-lista" role="listbox" hidden></ul>
+                        </div>
 
                         <span asp-validation-for="IdCliente" class="validation-message"></span>
                     </div>
@@ -133,31 +146,44 @@
                     <div class="form-field">
                         <label for="producto">Producto</label>
 
-                        <!-- BUSCADOR DE PRODUCTO: filtra por SKU, descripción o calidad -->
-                        <input id="buscar-producto"
-                               class="campo-buscador"
-                               type="search"
-                               data-filtra="#producto"
-                               placeholder="Buscar por SKU, descripción o calidad"
-                               autocomplete="off"
-                               aria-label="Buscar producto por SKU, descripción o calidad" />
+                        <!-- UN SOLO CAMPO: escribe SKU, descripción o calidad y el
+                             campo se llena con el producto elegido. -->
+                        <div class="combo" data-combo>
+                            <input class="combo-campo"
+                                   type="search"
+                                   placeholder="Buscar por SKU, descripción o calidad"
+                                   autocomplete="off"
+                                   role="combobox"
+                                   aria-expanded="false"
+                                   aria-autocomplete="list"
+                                   aria-controls="producto-lista"
+                                   aria-label="Buscar producto por SKU, descripción o calidad" />
 
-                        <select id="producto">
-                            <option value="">— Seleccione una pantalla —</option>
+                            <button type="button" class="combo-limpiar"
+                                    title="Quitar el producto elegido"
+                                    aria-label="Quitar el producto elegido" hidden>
+                                <i class="bi bi-x-lg"></i>
+                            </button>
 
-                            @foreach (ProductoDocumento producto in Model.Productos)
-                            {
-                                string texto = producto.Sku + " · " + producto.Descripcion +
-                                               " (" + producto.Calidad + ")";
+                            <select id="producto" class="combo-valor">
+                                <option value="">— Seleccione una pantalla —</option>
 
-                                <option value="@producto.Id"
-                                        data-precio="@producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
-                                        data-stock="@producto.Stock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
-                                        data-texto="@texto">
-                                    @texto · stock @producto.Stock.ToString("N0")
-                                </option>
-                            }
-                        </select>
+                                @foreach (ProductoDocumento producto in Model.Productos)
+                                {
+                                    string texto = producto.Sku + " · " + producto.Descripcion +
+                                                   " (" + producto.Calidad + ")";
+
+                                    <option value="@producto.Id"
+                                            data-precio="@producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-stock="@producto.Stock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-texto="@texto">
+                                        @texto · stock @producto.Stock.ToString("N0")
+                                    </option>
+                                }
+                            </select>
+
+                            <ul class="combo-lista" id="producto-lista" role="listbox" hidden></ul>
+                        </div>
                     </div>
 
                     <div class="form-field">

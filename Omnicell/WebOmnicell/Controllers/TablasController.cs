@@ -14,6 +14,9 @@ namespace WebOmnicell.Controllers
     {
         private const int TamanoPagina = 13;
 
+        // Las columnas de dinero y cantidad de la base son DECIMAL(10,2).
+        private const decimal LimiteDecimal = 99999999.99m;
+
         private readonly LabOmnicellContext _context;
         private readonly CorreoServicio _correo;
 
@@ -83,14 +86,16 @@ namespace WebOmnicell.Controllers
                     EF.Functions.Like(x.Sucursal, patron));
             }
 
-            var pag = Paginar(consulta.OrderByDescending(x => x.fechaVenta), pagina);
+            // fechaVenta es DATE: dentro del mismo día el id fija el orden real.
+            var pag = Paginar(consulta.OrderByDescending(x => x.fechaVenta)
+                                      .ThenByDescending(x => x.id), pagina);
 
             return Lista("Ventas", "Ventas", parametro,
                 new[] { "N.º", "Fecha", "Cliente", "Vendedor", "Sucursal", "Pago", "Total (Bs)" },
                 pag.datos.Select(x => new[]
                 {
                     x.id.ToString(),
-                    x.fechaVenta.ToString("dd/MM/yyyy HH:mm"),
+                    x.fechaVenta.ToString("dd/MM/yyyy"),
                     x.Cliente ?? "—",
                     x.Vendedor ?? "—",
                     x.Sucursal ?? "—",
@@ -163,39 +168,81 @@ namespace WebOmnicell.Controllers
             if (modelo.Lineas.Count == 0)
                 ModelState.AddModelError(string.Empty, "Agregue al menos un producto a la venta.");
 
-            // El carrito se agrupa por pantalla: la misma pantalla no puede superar el stock.
-            var cantidades = modelo.Lineas
-                .GroupBy(x => x.IdPantalla)
-                .ToDictionary(g => g.Key, g => g.Sum(x => x.Cantidad));
+            var ids = modelo.Lineas.Select(x => x.IdPantalla).Distinct().ToList();
 
             var productos = _context.Pantalla
-                .Where(x => cantidades.Keys.Contains(x.id) && x.estado == 1)
+                .Where(x => ids.Contains(x.id) && x.estado == 1)
                 .Select(x => new { x.id, x.sku, x.precioVenta })
-                .ToList();
+                .ToList()
+                .ToDictionary(x => x.id);
 
             var inventario = _context.Inventario
                 .Where(x => x.idSucursal == empleado.idSucursal &&
-                            cantidades.Keys.Contains(x.idPantalla) && x.estado == 1)
+                            ids.Contains(x.idPantalla) && x.estado == 1)
+                .ToList()
+                .ToDictionary(x => x.idPantalla);
+
+            // Las líneas se arman una sola vez, agrupadas por pantalla: con ellas se
+            // valida, se calcula el total y se guardan los detalles.
+            var lineas = modelo.Lineas
+                .GroupBy(x => x.IdPantalla)
+                .Select(grupo =>
+                {
+                    productos.TryGetValue(grupo.Key, out var producto);
+                    inventario.TryGetValue(grupo.Key, out var fila);
+
+                    decimal cantidad = grupo.Sum(x => x.Cantidad);
+                    decimal precio = producto?.precioVenta ?? 0;
+
+                    // Si un factor está fuera del rango de la columna se marca el importe
+                    // como inválido en vez de multiplicar (evita desbordar el decimal).
+                    decimal subtotal = cantidad > LimiteDecimal || precio > LimiteDecimal
+                        ? -1
+                        : Math.Round(cantidad * precio, 2);
+
+                    return new
+                    {
+                        id = grupo.Key,
+                        cantidad,
+                        precio,
+                        subtotal,
+                        producto,
+                        fila
+                    };
+                })
                 .ToList();
 
-            foreach (var cantidad in cantidades)
+            foreach (var linea in lineas)
             {
-                var producto = productos.FirstOrDefault(x => x.id == cantidad.Key);
-
-                if (producto == null)
+                if (linea.producto == null)
                 {
                     ModelState.AddModelError(string.Empty, "Uno de los productos ya no está disponible.");
                     continue;
                 }
 
-                var fila = inventario.FirstOrDefault(x => x.idPantalla == cantidad.Key);
-
-                if (fila == null || fila.stockActual < cantidad.Value)
+                if (linea.precio <= 0)
                 {
                     ModelState.AddModelError(string.Empty,
-                        "No hay stock suficiente de " + producto.sku + " en esta sucursal.");
+                        "El producto " + linea.producto.sku + " no tiene precio de venta configurado.");
+                }
+
+                // Un subtotal que redondea a cero rompe la restricción subtotal > 0.
+                if (linea.subtotal <= 0 || linea.subtotal > LimiteDecimal)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "La cantidad de " + linea.producto.sku + " no genera un importe válido.");
+                }
+
+                // La misma pantalla no puede superar el stock de la sucursal.
+                if (linea.fila == null || linea.fila.stockActual < linea.cantidad)
+                {
+                    ModelState.AddModelError(string.Empty,
+                        "No hay stock suficiente de " + linea.producto.sku + " en esta sucursal.");
                 }
             }
+
+            if (lineas.Sum(x => x.subtotal) > LimiteDecimal)
+                ModelState.AddModelError(string.Empty, "El total de la venta excede el máximo permitido.");
 
             if (!ModelState.IsValid)
                 return View("Venta", PrepararVenta(modelo, empleado));
@@ -215,7 +262,7 @@ namespace WebOmnicell.Controllers
                     idSucursal = empleado.idSucursal,
                     fechaVenta = ahora,
                     tipoPago = modelo.TipoPago,
-                    montoTotal = 0,
+                    montoTotal = lineas.Sum(x => x.subtotal),
                     usuarioRegistro = usuario,
                     fechaRegistro = ahora,
                     estado = 1
@@ -224,28 +271,22 @@ namespace WebOmnicell.Controllers
                 _context.Venta.Add(venta);
                 _context.SaveChanges();
 
-                foreach (var cantidad in cantidades)
+                foreach (var linea in lineas)
                 {
-                    var producto = productos.First(x => x.id == cantidad.Key);
-
                     // El stock se descuenta en la sucursal del vendedor.
-                    inventario.First(x => x.idPantalla == cantidad.Key).stockActual -= cantidad.Value;
-
-                    decimal subtotal = Math.Round(cantidad.Value * producto.precioVenta, 2);
+                    linea.fila!.stockActual -= linea.cantidad;
 
                     _context.VentaDetalle.Add(new VentaDetalle
                     {
                         idVenta = venta.id,
-                        idPantalla = producto.id,
-                        cantidad = cantidad.Value,
-                        precioUnitario = producto.precioVenta,
-                        subtotal = subtotal,
+                        idPantalla = linea.id,
+                        cantidad = linea.cantidad,
+                        precioUnitario = linea.precio,
+                        subtotal = linea.subtotal,
                         usuarioRegistro = usuario,
                         fechaRegistro = ahora,
                         estado = 1
                     });
-
-                    venta.montoTotal += subtotal;
                 }
 
                 _context.SaveChanges();
@@ -396,7 +437,9 @@ namespace WebOmnicell.Controllers
                     EF.Functions.Like(x.factura, patron));
             }
 
-            var pag = Paginar(consulta.OrderByDescending(x => x.fechaCompra), pagina);
+            // fechaCompra es DATE: dentro del mismo día el id fija el orden real.
+            var pag = Paginar(consulta.OrderByDescending(x => x.fechaCompra)
+                                      .ThenByDescending(x => x.id), pagina);
 
             return Lista("Compras", "Compras", parametro,
                 new[] { "N.º", "Fecha", "Proveedor", "Empleado", "Factura", "Costo (Bs)" },
@@ -496,6 +539,31 @@ namespace WebOmnicell.Controllers
             if (modelo.Lineas.Any(x => !productos.Any(p => p.id == x.IdPantalla)))
                 ModelState.AddModelError(string.Empty, "Uno de los productos ya no está disponible.");
 
+            // Igual que en la venta, las líneas se arman antes de validar y de insertar,
+            // así el total ya está calculado cuando se guarda la cabecera.
+            var lineas = modelo.Lineas
+                .Select(linea => new
+                {
+                    linea.IdPantalla,
+                    linea.Cantidad,
+                    linea.CostoUnitario,
+
+                    // Idem venta: fuera de rango el importe queda inválido, no se multiplica.
+                    subtotal = linea.Cantidad > LimiteDecimal || linea.CostoUnitario > LimiteDecimal
+                        ? -1
+                        : Math.Round(linea.Cantidad * linea.CostoUnitario, 2)
+                })
+                .ToList();
+
+            // Cantidad y dinero son DECIMAL(10,2) en la base: fuera de rango, o con un
+            // subtotal que redondea a cero, el guardado falla en SQL Server.
+            if (lineas.Any(x => x.subtotal <= 0 || x.subtotal > LimiteDecimal))
+                ModelState.AddModelError(string.Empty,
+                    "Revisá la cantidad y el costo unitario: el importe de la línea no es válido.");
+
+            if (lineas.Sum(x => x.subtotal) > LimiteDecimal)
+                ModelState.AddModelError(string.Empty, "El costo total de la compra excede el máximo permitido.");
+
             if (!ModelState.IsValid)
                 return View("Compra", PrepararCompra(modelo, empleado));
 
@@ -513,7 +581,7 @@ namespace WebOmnicell.Controllers
                     idEmpleado = empleado.id,
                     fechaCompra = ahora,
                     factura = modelo.Factura,
-                    costoTotal = 0,
+                    costoTotal = lineas.Sum(x => x.subtotal),
                     usuarioRegistro = usuario,
                     fechaRegistro = ahora,
                     estado = 1
@@ -522,27 +590,23 @@ namespace WebOmnicell.Controllers
                 _context.Compra.Add(compra);
                 _context.SaveChanges();
 
-                foreach (var linea in modelo.Lineas)
+                foreach (var linea in lineas)
                 {
-                    decimal subtotal = Math.Round(linea.Cantidad * linea.CostoUnitario, 2);
-
                     _context.CompraDetalle.Add(new CompraDetalle
                     {
                         idCompra = compra.id,
                         idPantalla = linea.IdPantalla,
                         cantidad = linea.Cantidad,
                         costoUnitario = linea.CostoUnitario,
-                        subtotal = subtotal,
+                        subtotal = linea.subtotal,
                         usuarioRegistro = usuario,
                         fechaRegistro = ahora,
                         estado = 1
                     });
-
-                    compra.costoTotal += subtotal;
                 }
 
                 // Las unidades entran al inventario de la sucursal del empleado.
-                var cantidades = modelo.Lineas
+                var cantidades = lineas
                     .GroupBy(x => x.IdPantalla)
                     .Select(g => new { idPantalla = g.Key, cantidad = g.Sum(x => x.Cantidad) })
                     .ToList();
@@ -652,7 +716,7 @@ namespace WebOmnicell.Controllers
                 Datos = new List<DatoDetalle>
                 {
                     new DatoDetalle { Etiqueta = "N.º", Valor = venta.Id.ToString() },
-                    new DatoDetalle { Etiqueta = "Fecha", Valor = venta.FechaVenta.ToString("dd/MM/yyyy HH:mm") },
+                    new DatoDetalle { Etiqueta = "Fecha", Valor = venta.FechaVenta.ToString("dd/MM/yyyy") },
                     new DatoDetalle { Etiqueta = "Cliente", Valor = venta.Cliente ?? "—" },
                     new DatoDetalle { Etiqueta = "CI / NIT", Valor = venta.NitCi ?? "—" },
                     new DatoDetalle { Etiqueta = "Vendedor", Valor = venta.Vendedor ?? "—" },
@@ -1165,6 +1229,7 @@ namespace WebOmnicell.Controllers
                                p.sku,
                                p.descripcion,
                                calidad = c.nombre,
+                               tecnologia = p.Tecnologia != null ? p.Tecnologia.nombre : "—",
                                p.precioVenta,
                                p.stockTotal
                            };
@@ -1176,19 +1241,21 @@ namespace WebOmnicell.Controllers
                 consulta = consulta.Where(x =>
                     EF.Functions.Like(x.sku, patron) ||
                     EF.Functions.Like(x.descripcion, patron) ||
-                    EF.Functions.Like(x.calidad, patron));
+                    EF.Functions.Like(x.calidad, patron) ||
+                    EF.Functions.Like(x.tecnologia, patron));
             }
 
             var pag = Paginar(consulta.OrderBy(x => x.descripcion), pagina);
 
             return Lista("Pantallas", "Pantallas", parametro,
-                new[] { "N.º", "SKU", "Descripción", "Calidad", "Precio (Bs)", "Stock" },
+                new[] { "N.º", "SKU", "Descripción", "Calidad", "Tecnología", "Precio (Bs)", "Stock" },
                 pag.datos.Select(x => new[]
                 {
                     x.id.ToString(),
                     x.sku,
                     x.descripcion,
                     x.calidad,
+                    x.tecnologia,
                     x.precioVenta.ToString("N2"),
                     x.stockTotal.ToString("N0")
                 }).ToList(),
@@ -2513,9 +2580,11 @@ namespace WebOmnicell.Controllers
 
             if (id.HasValue)
             {
-                // Calidad incluida: el formulario la muestra en el desplegable.
+                // Calidad y tecnología incluidas: el formulario las muestra en sus
+                // desplegables.
                 var pantalla = _context.Pantalla
                     .Include(x => x.Calidad)
+                    .Include(x => x.Tecnologia)
                     .FirstOrDefault(x => x.id == id.Value && x.estado == 1);
 
                 if (pantalla == null) return NotFound();
@@ -2524,6 +2593,7 @@ namespace WebOmnicell.Controllers
                 modelo.Sku = pantalla.sku;
                 modelo.Descripcion = pantalla.descripcion;
                 modelo.Calidad = pantalla.Calidad?.nombre ?? string.Empty;
+                modelo.Tecnologia = pantalla.Tecnologia?.nombre ?? string.Empty;
                 modelo.PrecioVenta = pantalla.precioVenta.ToString("0.00", CultureInfo.InvariantCulture);
                 modelo.StockTotal = pantalla.stockTotal;
 
@@ -2564,6 +2634,7 @@ namespace WebOmnicell.Controllers
             modelo.Sku = (modelo.Sku ?? string.Empty).Trim();
             modelo.Descripcion = (modelo.Descripcion ?? string.Empty).Trim();
             modelo.Calidad = (modelo.Calidad ?? string.Empty).Trim();
+            modelo.Tecnologia = (modelo.Tecnologia ?? string.Empty).Trim();
             modelo.PrecioVenta = (modelo.PrecioVenta ?? string.Empty).Trim();
             modelo.Marca = (modelo.Marca ?? string.Empty).Trim();
             modelo.Modelo = (modelo.Modelo ?? string.Empty).Trim();
@@ -2588,6 +2659,10 @@ namespace WebOmnicell.Controllers
                 ModelState.AddModelError(nameof(modelo.Calidad), "Indique la calidad de la pantalla.");
             else if (!_context.Calidad.Any(x => x.nombre == modelo.Calidad))
                 ModelState.AddModelError(nameof(modelo.Calidad), "Elija una calidad de la lista.");
+
+            // La tecnología es opcional: las pantallas ya cargadas no tienen una.
+            if (modelo.Tecnologia.Length > 0 && !_context.Tecnologia.Any(x => x.nombre == modelo.Tecnologia))
+                ModelState.AddModelError(nameof(modelo.Tecnologia), "Elija una tecnología de la lista.");
 
             // Precio con punto decimal, como lo envía el input number del navegador.
             decimal precio = 0;
@@ -2629,6 +2704,7 @@ namespace WebOmnicell.Controllers
                     pantalla.sku = modelo.Sku;
                     pantalla.descripcion = modelo.Descripcion;
                     pantalla.idCalidad = _context.Calidad.Where(x => x.nombre == modelo.Calidad).Select(x => x.id).FirstOrDefault();
+                    pantalla.idTecnologia = IdTecnologia(modelo.Tecnologia);
                     pantalla.precioVenta = precio;
                     pantalla.usuarioRegistro = usuario;
 
@@ -2682,6 +2758,7 @@ namespace WebOmnicell.Controllers
                         sku = modelo.Sku,
                         descripcion = modelo.Descripcion,
                         idCalidad = _context.Calidad.Where(x => x.nombre == modelo.Calidad).Select(x => x.id).FirstOrDefault(),
+                        idTecnologia = IdTecnologia(modelo.Tecnologia),
                         precioVenta = precio,
                         stockTotal = 0,
                         usuarioRegistro = usuario,
@@ -2744,6 +2821,17 @@ namespace WebOmnicell.Controllers
             return RedirectToAction(nameof(Pantallas));
         }
 
+        // Id de la tecnología elegida; nulo si no se indicó ninguna.
+        private int? IdTecnologia(string nombre)
+        {
+            if (nombre.Length == 0) return null;
+
+            return _context.Tecnologia
+                .Where(x => x.nombre == nombre)
+                .Select(x => (int?)x.id)
+                .FirstOrDefault();
+        }
+
         // Devuelve el id del modelo, creando la marca y el modelo si todavía no existen
         // (o reactivándolos si estaban dados de baja).
         private int AsegurarModelo(string nombreMarca, string nombreModelo, string usuario)
@@ -2802,6 +2890,11 @@ namespace WebOmnicell.Controllers
         private void PrepararPantalla(PantallaFormViewModel modelo)
         {
             modelo.Calidades = _context.Calidad
+                .Select(x => x.nombre)
+                .OrderBy(x => x)
+                .ToList();
+
+            modelo.Tecnologias = _context.Tecnologia
                 .Select(x => x.nombre)
                 .OrderBy(x => x)
                 .ToList();

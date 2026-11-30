@@ -93,6 +93,13 @@
     <Property Name="id" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
     <Property Name="nombre" Type="varchar" MaxLength="30" Nullable="false" />
   </EntityType>
+  <EntityType Name="Tecnologia">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+    <Property Name="nombre" Type="varchar" MaxLength="30" Nullable="false" />
+  </EntityType>
   <EntityType Name="Marca">
     <Key>
       <PropertyRef Name="id" />
@@ -122,6 +129,7 @@
     <Property Name="sku" Type="varchar" MaxLength="30" Nullable="false" />
     <Property Name="descripcion" Type="varchar" MaxLength="150" Nullable="false" />
     <Property Name="idCalidad" Type="int" Nullable="false" />
+    <Property Name="idTecnologia" Type="int" Nullable="true" />
     <Property Name="precioVenta" Type="decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="stockTotal" Type="decimal" Precision="10" Scale="2" Nullable="false" />
     <Property Name="usuarioRegistro" Type="varchar" MaxLength="50" Nullable="false" />
@@ -449,8 +457,21 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="fk_Pantalla_Tecnologia">
+    <End Role="Tecnologia" Type="Self.Tecnologia" Multiplicity="0..1" />
+    <End Role="Pantalla" Type="Self.Pantalla" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Tecnologia">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="Pantalla">
+        <PropertyRef Name="idTecnologia" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <EntityContainer Name="LabOmnicellModelStoreContainer">
     <EntitySet Name="Calidad" EntityType="Self.Calidad" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Tecnologia" EntityType="Self.Tecnologia" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Cliente" EntityType="Self.Cliente" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Compatibilidad" EntityType="Self.Compatibilidad" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="Compra" EntityType="Self.Compra" Schema="dbo" store:Type="Tables" />
@@ -468,6 +489,10 @@
     <EntitySet Name="VentaDetalle" EntityType="Self.VentaDetalle" Schema="dbo" store:Type="Tables" />
     <AssociationSet Name="fk_Pantalla_Calidad" Association="Self.fk_Pantalla_Calidad">
       <End Role="Calidad" EntitySet="Calidad" />
+      <End Role="Pantalla" EntitySet="Pantalla" />
+    </AssociationSet>
+    <AssociationSet Name="fk_Pantalla_Tecnologia" Association="Self.fk_Pantalla_Tecnologia">
+      <End Role="Tecnologia" EntitySet="Tecnologia" />
       <End Role="Pantalla" EntitySet="Pantalla" />
     </AssociationSet>
     <AssociationSet Name="fk_Compatibilidad_Modelo" Association="Self.fk_Compatibilidad_Modelo">

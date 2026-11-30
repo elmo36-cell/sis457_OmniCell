@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7b3bfb66b71592f63cab4c67fa11af1142ea17c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+aca8788db9133684f9c90fc26b6d4c843f755a9c")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebOmnicell")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

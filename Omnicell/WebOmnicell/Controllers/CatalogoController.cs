@@ -195,6 +195,7 @@ namespace WebOmnicell.Controllers
             // Calidad incluida: de ella sale la foto cuando el SKU no tiene una propia.
             var pantalla = _context.Pantalla
                 .Include(x => x.Calidad)
+                .Include(x => x.Tecnologia)
                 .FirstOrDefault(x => x.id == id && x.estado == 1);
 
             if (pantalla == null) return NotFound();

@@ -29,8 +29,14 @@ namespace ClnOmnicell
         {
             using (var context = new LabOmnicellEntities())
             {
-                var pantalla = context.Pantalla.Find(id);
+                // Calidad y tecnología incluidas: el formulario las muestra en sus listas.
+                var pantalla = context.Pantalla
+                    .Include("CalidadCatalogo")
+                    .Include("Tecnologia")
+                    .FirstOrDefault(x => x.id == id);
+
                 if (pantalla == null) throw new Exception($"La pantalla con id {id} no existe");
+
                 return pantalla;
             }
         }
@@ -69,8 +75,12 @@ namespace ClnOmnicell
         {
             using (var context = new LabOmnicellEntities())
             {
-                // SELECT de la pantalla con sus modelos compatibles (Include = JOIN).
+                // SELECT de la pantalla con su calidad y sus modelos compatibles
+                // (Include = JOIN). Sin la calidad, los formularios que la muestran
+                // fallan al usar el contexto ya cerrado.
                 return context.Pantalla
+                    .Include("CalidadCatalogo")
+                    .Include("Tecnologia")
                     .Include("Compatibilidad.Modelo.Marca")
                     .FirstOrDefault(x => x.id == id && x.estado == (int)Estado.Activo);
             }

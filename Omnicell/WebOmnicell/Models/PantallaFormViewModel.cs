@@ -16,6 +16,9 @@ namespace WebOmnicell.Models
         [Display(Name = "Calidad")]
         public string? Calidad { get; set; }
 
+        [Display(Name = "Tecnología")]
+        public string? Tecnologia { get; set; }
+
         // Se captura como texto y se convierte con cultura invariante: el input
         // number del navegador manda siempre el punto decimal.
         [Display(Name = "Precio de venta (Bs)")]
@@ -34,6 +37,7 @@ namespace WebOmnicell.Models
 
         // Catálogos de la base y valores que ya existen, para las listas.
         public List<string> Calidades { get; set; } = new List<string>();
+        public List<string> Tecnologias { get; set; } = new List<string>();
         public List<string> Marcas { get; set; } = new List<string>();
         public List<string> Modelos { get; set; } = new List<string>();
     }

@@ -17,6 +17,7 @@ namespace WebOmnicell.Data
         public DbSet<Proveedor> Proveedor => Set<Proveedor>();
         public DbSet<Marca> Marca => Set<Marca>();
         public DbSet<Calidad> Calidad => Set<Calidad>();
+        public DbSet<Tecnologia> Tecnologia => Set<Tecnologia>();
         public DbSet<Modelo> Modelo => Set<Modelo>();
         public DbSet<Sucursal> Sucursal => Set<Sucursal>();
         public DbSet<Inventario> Inventario => Set<Inventario>();

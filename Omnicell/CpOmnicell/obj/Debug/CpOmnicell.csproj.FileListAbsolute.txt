@@ -232,3 +232,11 @@ D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\objDebug 2\System.Reflection.Metad
 D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\objDebug 2\System.Resources.Extensions.xml
 D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\objDebug 2\System.Runtime.CompilerServices.Unsafe.xml
 D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\objDebug 2\System.ValueTuple.xml
+D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\bin\Debug\C1.Win.4.5.2.dll
+D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Command.4.5.2.dll
+D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Input.4.5.2.dll
+D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\bin\Debug\C1.Win.C1Ribbon.4.5.2.dll
+D:\SIS457\sis457_OmniCell\Omnicell\CpOmnicell\bin\Debug\C1.Win.Ribbon.4.5.2.dll
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\CpOmnicell.exe.config
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\CpOmnicell.exe
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\CpOmnicell.pdb

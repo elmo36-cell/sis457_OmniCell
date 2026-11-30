@@ -13,6 +13,8 @@ namespace ClnOmnicell
             {
                 return context.VentaDetalle
                     .Include("Pantalla")
+                    .Include("Pantalla.CalidadCatalogo")
+                    .Include("Pantalla.Tecnologia")
                     .Include("Pantalla.Compatibilidad.Modelo.Marca")
                     .Where(x => x.idVenta == idVenta && x.estado == (int)Estado.Activo)
                     .ToList();

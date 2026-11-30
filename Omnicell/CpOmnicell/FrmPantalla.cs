@@ -2,6 +2,7 @@
 using ClnOmnicell;
 using CpMinerva;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace CpOmnicell
@@ -11,6 +12,9 @@ namespace CpOmnicell
         // Rangos de los controles numéricos del formulario.
         private const decimal PrecioMaximo = 1000000M;
         private const decimal StockMaximo = 1000000M;
+
+        // La tecnología es opcional: esta opción deja la pantalla sin tecnología.
+        private const string SinTecnologia = "(sin tecnología)";
 
         private int? idPantalla;
 
@@ -72,6 +76,23 @@ namespace CpOmnicell
             cbxCalidad.DataSource = CatalogoCln.calidades();
 
             cbxCalidad.SelectedIndex = -1;
+
+            List<string> tecnologias = new List<string> { SinTecnologia };
+            tecnologias.AddRange(CatalogoCln.tecnologias());
+
+            cbxTecnologia.DataSource = tecnologias;
+            cbxTecnologia.SelectedIndex = -1;
+        }
+
+        // Id de la tecnología elegida; null cuando se eligió "(sin tecnología)".
+        private int? TecnologiaSeleccionada()
+        {
+            string nombre = cbxTecnologia.SelectedItem as string;
+
+            if (string.IsNullOrWhiteSpace(nombre) || nombre == SinTecnologia)
+                return null;
+
+            return CatalogoCln.idTecnologia(nombre);
         }
 
         private void cargarPantalla()
@@ -80,6 +101,7 @@ namespace CpOmnicell
 
             txtSku.Text = pantalla.sku;
             cbxCalidad.SelectedItem = pantalla.CalidadCatalogo?.nombre;
+            cbxTecnologia.SelectedItem = pantalla.Tecnologia?.nombre ?? SinTecnologia;
             txtDescripcion.Text = pantalla.descripcion;
             nudPrecioVenta.Value = pantalla.precioVenta;
             nudStockTotal.Value = pantalla.stockTotal;
@@ -90,6 +112,7 @@ namespace CpOmnicell
             txtSku.Clear();
             txtDescripcion.Clear();
             cbxCalidad.SelectedIndex = -1;
+            cbxTecnologia.SelectedIndex = -1;
 
             nudPrecioVenta.Value = 0;
             nudStockTotal.Value = 0;
@@ -133,6 +156,7 @@ namespace CpOmnicell
                     sku = txtSku.Text.Trim(),
                     descripcion = txtDescripcion.Text.Trim(),
                     idCalidad = CatalogoCln.idCalidad(cbxCalidad.Text.Trim()),
+                    idTecnologia = TecnologiaSeleccionada(),
                     precioVenta = nudPrecioVenta.Value,
                     stockTotal = 0,
                     usuarioRegistro = SesionCln.NombreUsuario

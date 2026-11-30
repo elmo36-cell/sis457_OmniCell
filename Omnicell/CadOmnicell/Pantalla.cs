@@ -51,6 +51,8 @@ public partial class Pantalla
 
     public short estado { get; set; }
 
+    public Nullable<int> idTecnologia { get; set; }
+
 
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
@@ -70,6 +72,8 @@ public partial class Pantalla
     public virtual ICollection<VentaDetalle> VentaDetalle { get; set; }
 
     public virtual Calidad CalidadCatalogo { get; set; }
+
+    public virtual Tecnologia Tecnologia { get; set; }
 
 }
 

@@ -26,5 +26,29 @@ namespace ClnOmnicell
                     .FirstOrDefault();
             }
         }
+
+        // Tecnologías del catálogo: LCD, OLED y Plastic OLED.
+        public static List<string> tecnologias()
+        {
+            using (var context = new LabOmnicellEntities())
+            {
+                return context.Tecnologia.OrderBy(x => x.nombre).Select(x => x.nombre).ToList();
+            }
+        }
+
+        // Devuelve el id de la tecnología elegida; null si no existe o no se eligió.
+        public static int? idTecnologia(string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre))
+                return null;
+
+            using (var context = new LabOmnicellEntities())
+            {
+                return context.Tecnologia
+                    .Where(x => x.nombre == nombre)
+                    .Select(x => (int?)x.id)
+                    .FirstOrDefault();
+            }
+        }
     }
 }

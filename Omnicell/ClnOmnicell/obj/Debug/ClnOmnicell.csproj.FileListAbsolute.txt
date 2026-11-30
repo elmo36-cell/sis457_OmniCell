@@ -53,3 +53,6 @@ D:\SIS457\sis457_OmniCell\Omnicell\ClnOmnicell\objDebug 2\CadOmnicell.pdb
 D:\SIS457\sis457_OmniCell\Omnicell\ClnOmnicell\objDebug 2\CadOmnicell.dll.config
 D:\SIS457\sis457_OmniCell\Omnicell\ClnOmnicell\objDebug 2\EntityFramework.xml
 D:\SIS457\sis457_OmniCell\Omnicell\ClnOmnicell\objDebug 2\EntityFramework.SqlServer.xml
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\ClnOmnicell.dll.config
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\ClnOmnicell.dll
+D:\SIS457\sis457_OmniCell\Omnicell\.build-cp\ClnOmnicell.pdb

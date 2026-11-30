@@ -64,6 +64,14 @@
                     <i class="bi bi-patch-check"></i>
                     @Model.Pantalla.Calidad?.nombre
                 </span>
+
+                @if (!string.IsNullOrEmpty(Model.Pantalla.Tecnologia?.nombre))
+                {
+                    <span class="chip">
+                        <i class="bi bi-cpu"></i>
+                        @Model.Pantalla.Tecnologia?.nombre
+                    </span>
+                }
             </div>
 
             <div class="detail-buy">

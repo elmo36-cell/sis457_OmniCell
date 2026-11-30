@@ -10,6 +10,7 @@ namespace WebOmnicell.Models
         public string sku { get; set; } = string.Empty;
         public string descripcion { get; set; } = string.Empty;
         public int idCalidad { get; set; }
+        public int? idTecnologia { get; set; }
         public decimal precioVenta { get; set; }
         public decimal stockTotal { get; set; }
         public string usuarioRegistro { get; set; } = string.Empty;
@@ -18,5 +19,8 @@ namespace WebOmnicell.Models
 
         [ForeignKey("idCalidad")]
         public Calidad? Calidad { get; set; }
+
+        [ForeignKey("idTecnologia")]
+        public Tecnologia? Tecnologia { get; set; }
     }
 }

@@ -363,3 +363,265 @@
         }
     });
 })();
+
+// Campo único con sugerencias: reemplaza al par "buscador + lista" del
+// formulario de venta. Se escribe y la lista se filtra sola; al elegir con el
+// mouse, con Enter o al salir con una sola coincidencia, el propio campo se
+// llena con el texto elegido y el <select> oculto guarda el id que se envía.
+(function () {
+
+    const combos = document.querySelectorAll('[data-combo]');
+
+    if (combos.length === 0) {
+        return;
+    }
+
+    // Tope de sugerencias dibujadas: el resto se encuentra escribiendo.
+    const MAXIMO = 60;
+
+    function normalizar(texto) {
+        return String(texto || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[^a-z0-9 ]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function textoDe(opcion) {
+        return String(opcion.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    combos.forEach(function (combo) {
+
+        const campo = combo.querySelector('.combo-campo');
+        const select = combo.querySelector('.combo-valor');
+        const lista = combo.querySelector('.combo-lista');
+        const limpiar = combo.querySelector('.combo-limpiar');
+
+        if (!campo || !select || !lista) {
+            return;
+        }
+
+        const opciones = Array.prototype.filter.call(select.options, function (opcion) {
+            return opcion.value !== '';
+        });
+
+        let visibles = [];
+        let activo = -1;
+
+        function elegida() {
+            return opciones.filter(function (opcion) {
+                return opcion.value === select.value;
+            })[0] || null;
+        }
+
+        // Refleja en el campo de texto lo que está elegido en el <select>.
+        function sincronizar() {
+            const opcion = elegida();
+
+            campo.value = opcion ? textoDe(opcion) : '';
+
+            if (limpiar) {
+                limpiar.hidden = !opcion;
+            }
+        }
+
+        function abrir() {
+            lista.hidden = false;
+            campo.setAttribute('aria-expanded', 'true');
+        }
+
+        function cerrar() {
+            lista.hidden = true;
+            campo.setAttribute('aria-expanded', 'false');
+            activo = -1;
+        }
+
+        function marcar(indice) {
+            const items = lista.querySelectorAll('.combo-opcion');
+
+            Array.prototype.forEach.call(items, function (item, i) {
+                item.classList.toggle('activa', i === indice);
+            });
+
+            activo = indice;
+
+            if (items[indice]) {
+                items[indice].scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        function pintar(filtro) {
+            const termino = normalizar(filtro);
+            const elegidoId = select.value;
+
+            visibles = opciones.filter(function (opcion) {
+                const texto = normalizar(textoDe(opcion) + ' ' + (opcion.dataset.texto || ''));
+                return termino.length === 0 || texto.indexOf(termino) >= 0;
+            }).slice(0, MAXIMO);
+
+            lista.innerHTML = '';
+            activo = -1;
+
+            if (visibles.length === 0) {
+                const vacio = document.createElement('li');
+                vacio.className = 'combo-vacio';
+                vacio.textContent = 'Sin coincidencias';
+                lista.appendChild(vacio);
+                return;
+            }
+
+            visibles.forEach(function (opcion, i) {
+                const item = document.createElement('li');
+
+                item.className = 'combo-opcion' + (opcion.value === elegidoId ? ' elegida' : '');
+                item.setAttribute('role', 'option');
+                item.dataset.indice = i;
+                item.textContent = textoDe(opcion);
+
+                lista.appendChild(item);
+            });
+
+            // Si lo escrito ya es una opción completa, queda marcada.
+            const exacta = visibles.findIndex(function (opcion) {
+                return normalizar(textoDe(opcion)) === termino;
+            });
+
+            if (exacta >= 0) {
+                marcar(exacta);
+            }
+        }
+
+        function elegir(opcion) {
+            if (!opcion) {
+                return;
+            }
+
+            select.value = opcion.value;
+            sincronizar();
+
+            // El resto del formulario (por ejemplo, el precio) se entera del cambio.
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+
+            cerrar();
+        }
+
+        // Al escribir se limpia la selección anterior y se filtra la lista: el
+        // campo es a la vez el buscador y el valor elegido.
+        campo.addEventListener('input', function () {
+            select.value = '';
+
+            if (limpiar) {
+                limpiar.hidden = true;
+            }
+
+            pintar(campo.value);
+            abrir();
+        });
+
+        campo.addEventListener('focus', function () {
+            const opcion = elegida();
+
+            // Con algo ya elegido, lo escrito se reemplaza al teclear.
+            if (opcion) {
+                campo.select();
+            }
+
+            pintar(campo.value);
+            abrir();
+        });
+
+        campo.addEventListener('keydown', function (evento) {
+
+            if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+                evento.preventDefault();
+
+                if (lista.hidden) {
+                    pintar(campo.value);
+                    abrir();
+                }
+
+                const total = lista.querySelectorAll('.combo-opcion').length;
+
+                if (total === 0) {
+                    return;
+                }
+
+                if (evento.key === 'ArrowDown') {
+                    marcar(activo + 1 >= total ? 0 : activo + 1);
+                } else {
+                    marcar(activo <= 0 ? total - 1 : activo - 1);
+                }
+
+                return;
+            }
+
+            if (evento.key === 'Enter' && !lista.hidden) {
+                evento.preventDefault();
+
+                const opcion = visibles[activo] || visibles[0];
+
+                if (opcion) {
+                    elegir(opcion);
+                }
+
+                return;
+            }
+
+            if (evento.key === 'Escape') {
+                cerrar();
+                sincronizar();
+            }
+        });
+
+        // Al salir del campo: si queda una sola coincidencia, se elige sola y el
+        // campo se actualiza sin tener que abrir la lista. Si no, se restaura lo
+        // que ya estaba elegido.
+        campo.addEventListener('blur', function () {
+            if (visibles.length === 1) {
+                elegir(visibles[0]);
+            } else if (visibles.length > 0 && activo >= 0) {
+                elegir(visibles[activo]);
+            } else {
+                sincronizar();
+                cerrar();
+            }
+        });
+
+        // mousedown (y no click) para que el campo no pierda el foco al elegir.
+        lista.addEventListener('mousedown', function (evento) {
+            const item = evento.target.closest('.combo-opcion');
+
+            if (!item) {
+                return;
+            }
+
+            evento.preventDefault();
+
+            const opcion = visibles[Number(item.dataset.indice)];
+
+            if (opcion) {
+                elegir(opcion);
+            }
+        });
+
+        if (limpiar) {
+            limpiar.addEventListener('click', function () {
+                select.value = '';
+                campo.value = '';
+                limpiar.hidden = true;
+
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+
+                campo.focus();
+                pintar('');
+                abrir();
+            });
+        }
+
+        // Al volver de una validación fallida, el cliente o producto elegido
+        // sigue escrito en el campo.
+        sincronizar();
+    });
+})();

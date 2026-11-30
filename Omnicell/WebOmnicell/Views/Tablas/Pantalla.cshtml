@@ -91,6 +91,20 @@
                     </div>
 
                     <div class="form-field">
+                        <label asp-for="Tecnologia">Tecnología</label>
+
+                        <select asp-for="Tecnologia">
+                            <option value="">Seleccione una tecnología</option>
+                            @foreach (string valor in Model.Tecnologias)
+                            {
+                                <option value="@valor">@valor</option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="Tecnologia" class="validation-message"></span>
+                    </div>
+
+                    <div class="form-field">
                         <label asp-for="PrecioVenta">Precio de venta (Bs)</label>
 
                         <input asp-for="PrecioVenta"

@@ -4021,6 +4021,14 @@ D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.deps.json
 D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.runtimeconfig.json
 D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.dll
 D:\SIS457\sis457_OmniCell\Omnicell\.build-check\WebOmnicell.pdb
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\tzmy1y38gb-{0}-p7t9r83q36-p7t9r83q36.gz
-D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\6bi2zircax-{0}-kz1ugodolg-kz1ugodolg.gz
-D:\SIS457\sis457_Omnicell\Omnicell\WebOmnicell\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\6bi2zircax-{0}-8j35blcjr8-8j35blcjr8.gz
+D:\SIS457\sis457_OmniCell\Omnicell\WebOmnicell\obj\Debug\net10.0\compressed\tzmy1y38gb-{0}-y11mr29dj1-y11mr29dj1.gz
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\appsettings.Development.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\appsettings.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.staticwebassets.runtime.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.staticwebassets.endpoints.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.exe
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.deps.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.runtimeconfig.json
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.dll
+C:\Users\ASUS\AppData\Local\Temp\omnicell-web-build\WebOmnicell.pdb
